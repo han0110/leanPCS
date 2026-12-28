@@ -502,3 +502,6 @@ pub use threads::threads_from_env;
 
 #[cfg(test)]
 mod test_whir;
+
+#[cfg(test)]
+mod cancel;
