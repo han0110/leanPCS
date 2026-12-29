@@ -13,8 +13,8 @@ the contract returns the frame's 40-byte **statement**; the block proves the sta
   in the EVM and in leanVM's Keccak-f): SHAKE256-320, leanPCS's tree hash, one sponge call. 320 bits.
 - `claim_hash(c) = h40("leanPCS-claim", c)`;
   `pcs_statement(c_1, …, c_k) = h40("leanPCS-statement", claim_hash(c_1) ‖ … ‖ claim_hash(c_k) ‖ k)`, the count `k`
-  one byte (so the input, `33 + 40k` bytes, is odd), `1 ≤ k ≤ MAX_PCS_CLAIMS_PER_STATEMENT = 16` (one named
-  constant, `evm_link::wire`; provisional, set by leanVM's aggregation: a node verifies at most 16 raw openings).
+  one byte (so the input, `33 + 40k` bytes, is odd), `1 ≤ k ≤ MAX_PCS_CLAIMS_PER_STATEMENT = 64` (one named
+  constant, `evm_link::wire`; provisional, set by leanVM's aggregation: a node verifies at most 64 raw openings).
 - Rust: `pcs_claim::lean_pcs::{PcsClaim::hash, pcs_statement, block_proves}`; `evm_link::wire::well_formed` is the
   draft's `1 ≤ n ≤ 32` (leanPCS's own `decode` also asks `n` in its tables, `16..=32`).
 - **In contracts** (`evm_link::Item::Statement`, `Ending::Statement`): each claim packed from output words, its
@@ -26,7 +26,7 @@ the contract returns the frame's 40-byte **statement**; the block proves the sta
   hashed in π2's circuit); the list hashed after `tag32("leanPCS-statement")`, likewise a constant, then the count, a
   constant of the contract folded into the padding's (`Sponge::finish_with_const`), the state's first 40 bytes
   returned. `pcs_claim/tests/evm_statement.rs`: the contract's statement is the Rust `pcs_statement` and
-  SHAKE256-320 of `tag32 ‖ hashes ‖ k` (one to sixteen claims, `n` from 1 to 32, given hashes first or alone);
+  SHAKE256-320 of `tag32 ‖ hashes ‖ k` (one to 64 claims, `n` from 1 to 32, given hashes first or alone);
   `pcs_claim/tests/eip_vectors.rs` reproduces every vector of the draft's Test Cases.
 
 ## 2. The frame and `LEANPCS_VERIFIER`
@@ -43,7 +43,7 @@ the contract returns the frame's 40-byte **statement**; the block proves the sta
   environment, storage, transient-storage, call, log, creation and `SELFDESTRUCT` opcode halts) on
   `claim ‖ transcript` with exactly the rest of the gas; accepted iff it succeeds and returns exactly the statement.
   `Chain::proof_frame_execution(data)` is the frame's `limits.execution`: 2,600 plus the PIOP's gas.
-- The block: `frame::block_proves(statement, claims, verify)`: `1 ≤ k ≤ 16`, each claim well-formed with a successful
+- The block: `frame::block_proves(statement, claims, verify)`: `1 ≤ k ≤ 64`, each claim well-formed with a successful
   `pcs_verify`, `pcs_statement(claims) = statement`. With `lean_pcs_verifier`: `pcs_claim::lean_pcs::block_proves`.
 - Each PIOP contract reads only its input and its code (no storage, no call: its commitments are code constants, one
   contract a circuit), is straight-line (no `GAS`), needs the draft's `MULFIELD` and EIP-8563's `KECCAKF1600` (its

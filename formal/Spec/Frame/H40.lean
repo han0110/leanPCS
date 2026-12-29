@@ -24,7 +24,7 @@ def h40Bytes : Nat := 40
 def tagBytes : Nat := 32
 
 /-- The EIP draft's `MAX_PCS_CLAIMS_PER_STATEMENT`. -/
-def maxPcsClaimsPerStatement : Nat := 16
+def maxPcsClaimsPerStatement : Nat := 64
 
 /-- The tag of a claim's hash (`CLAIM_TAG`). -/
 def claimTag : Bytes := ascii "leanPCS-claim"
@@ -42,7 +42,7 @@ theorem tag32_length (tag : Bytes) : (tag32 tag).length = 32 := by
   omega
 
 /-- **A statement's hashed input** after its tag: the claims' hashes, then their count `k`, one byte
-(`h_1 ‖ … ‖ h_k ‖ k`, `wire::statement_of_hashes`; `k ≤ 16` where it is used): `40 k + 1` bytes, odd. -/
+(`h_1 ‖ … ‖ h_k ‖ k`, `wire::statement_of_hashes`; `k ≤ 64` where it is used): `40 k + 1` bytes, odd. -/
 def statementInput (hashes : List Bytes) : Bytes := hashes.flatten ++ [hashes.length.toUInt8]
 
 section With
@@ -57,7 +57,7 @@ def h40With (tag x : Bytes) : m Bytes :=
 def claimHashWith (claim : Bytes) : m Bytes := h40With π claimTag claim
 
 /-- The statement of claims' hashes `h40("leanPCS-statement", statementInput hashes)` over `π`
-(`wire::statement_of_hashes`; the Rust panics outside `1 ≤ k ≤ 16`, which `Frame.blockProves` checks). -/
+(`wire::statement_of_hashes`; the Rust panics outside `1 ≤ k ≤ 64`, which `Frame.blockProves` checks). -/
 def statementOfHashesWith (hashes : List Bytes) : m Bytes := h40With π statementTag (statementInput hashes)
 
 /-- The EIP draft's `pcs_statement(claims)` over `π`: the statement of each claim's hash, in order, duplicates kept

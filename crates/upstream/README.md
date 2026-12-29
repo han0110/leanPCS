@@ -128,6 +128,23 @@ the CPU tiers (`crates/tiers`), the bindings and `bench`.
     guest about 10–12% more cycles (`print_pcs_opening_costs`: level 0's 345 queries; the claim's part halves).
 
   The aggregate proofs attest the new statements.
+- **Statements of 64 claims, a node budget of 800,000** (2026-12-29, as leanVM `80f9566a`): `lean_pcs_verifier`'s
+  `MAX_CLAIMS_PER_STATEMENT` is 64 (from 16), and `aggregation`'s `NODE_BUDGET` 800,000 (from 200,000) with the same
+  weights, so a node takes 64 raw openings (`RAW_PCS_WEIGHT` 12,500, `PCS_MAX_OPENINGS` 64).
+  - the guest: `PCS_MAX_BLOCK_PAIRS` is a placeholder, the larger of a claim's block pairs at the most variables (3)
+    and a statement's at the most claims (`(33 + 40 · 64) // 136 // 2 = 9`): `pcs_absorb`'s chain held 3 pairs, a
+    statement of at most 26 claims;
+  - `aggregation`: the budget's tests at 800,000; the statements' tests at 64 claims; `PROTOCOL_VERSION` 18 (from 17),
+    the guest's Fiat–Shamir IV pinned anew.
+
+  Not ported from `80f9566a`: leanVM's `2^32` stack (`MAX_STACKED_LOG` 32, its WHIR table and the guest's exponent
+  widths). Here the stack stays at `2^30`. It holds every leanPCS node within the budget: 64 openings of `2^32` words
+  commit 876M words (`2^29.71`; `a_statement_of_the_largest_openings_aggregates` with `PCS_N=32 PCS_K=64`, 104 GB on the
+  EPYC, with making the openings), 64 of `2^26` to `2^30` words 813M, 64 of `2^16` to `2^19` words prove in 31 GB.
+  It does not hold every raw-signature node within the budget: past about 29,000 leanXMSS signatures (its XOR table
+  past `2^23` rows) or 4,500 leanSPHINCS ones (its KECCAK table past `2^22`), where the budget admits 50,000 and 8,000,
+  the prover refuses the node (`ProvingFailed`, a stack of `2^31` words); 200,000 admitted 12,500 and 2,000, which fit.
+
 - **Removed: what this repository does not reach** (2026-12-21; what the aggregation needs is back since 2026-12-23,
   above):
   - `bench_harness` prints its trace tree's percentages with its own `pretty_f64` (`src/trace.rs`), not `isa`'s;
