@@ -25,10 +25,10 @@ def s32Nodes : List Node :=
 theorem s32_nodes : (Fold.block).graph.nodes.toList = s32Nodes := by
   simp [Fold.graph, Data.s32Graph, s32Nodes]
 
-/-- The words of S32's setup commitment in its contract. -/
+/-- The words of S32's setup commitment in its contract: its root's 40 bytes, big-endian, then zeros. -/
 def s32Setup : Nat × Nat :=
-  (0xcb7706d37803a39381f870b861924c103554616206f5351befb7f845d908b64e,
-    0x8b790ae5f91bf908000000000000000000000000000000000000000000000000)
+  let root := Spec.LeanPcs.digestBytes Data.setupS32.root
+  (beNat (root.take 32), beNat (root.drop 32) <<< 192)
 
 -- The kernel evaluates S32's contract facts (`decide +kernel`) past its default recursion depth.
 set_option maxRecDepth 100000 in

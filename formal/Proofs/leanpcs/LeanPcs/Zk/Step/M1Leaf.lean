@@ -13,7 +13,7 @@ What the hiding of a leaf that is not opened (`leaf_reaches_le`, `leaf_follows_l
 * `prEvent_shift_cond_le`: a shifted event is rare, given an event that the shifts keep.
 * `rowAt`: the row of level `0` of a table at a position (`rowAt_add_cancel`).
 * `free_family`, `card_block`: on an admitted layout, a family of at least `2^1088` masks of no data, no two
-  with one row at a given leaf; there are as many first hashed blocks.
+  with one row at a given leaf; there are as many blocks of `17` words.
 * `SentH`, `SentOr`, `moves_sent`: a script sends the rows of the first committed matrix at the positions it
   is asked.
 -/
@@ -84,9 +84,9 @@ theorem rowAt_add_cancel {n logInvRate : Nat} (a b b' : Vector K (2 ^ (n + 2))) 
     (h : rowAt n logInvRate (addWords a b) x = rowAt n logInvRate (addWords a b') x) :
     rowAt n logInvRate b x = rowAt n logInvRate b' x := by
   simp only [rowAt, stackWordFast, stackWordFast.stackWordOf] at h ⊢
-  refine congrArg List.reverse (List.map_congr_left fun u hu ↦ ?_)
+  refine List.map_congr_left fun u hu ↦ ?_
   have hu' : u < 64 := by simpa using hu
-  have h' := List.map_inj_left.1 (List.reverse_injective h) u hu
+  have h' := List.map_inj_left.1 h u hu
   rw [stackCodes_getD_add _ _ a b hu', stackCodes_getD_add _ _ a b' hu'] at h'
   exact add_left_cancel h'
 
@@ -119,7 +119,7 @@ theorem free_family {n logInvRate : Nat} (hvalid : ZkValid n logInvRate) (x : Na
       M2.laneAt_table_bump, M2.prodW_first, mul_one, mul_one] at hl
     exact add_left_cancel hl
 
-/-- There are at least `2^1088` first hashed blocks. -/
+/-- There are at least `2^1088` blocks of `17` words. -/
 theorem card_block : 2 ^ 1088 ≤ Fintype.card (Fin 17 → K) := by
   have h : Fintype.card (Fin 17 → K) = (2 ^ 64) ^ 17 := by
     rw [Fintype.card_fun, K.card, Fintype.card_fin]

@@ -201,7 +201,7 @@ fn the_root_changes_with_any_word() {
     assert_ne!(a.root, b.root);
 }
 
-/// Interior all-zero lanes (as π2's `Q` has four slots of them), told as zero lanes and not encoded: the root and every
+/// Interior all-zero lanes (as π2's `Q` has two slots of them), told as zero lanes and not encoded: the root and every
 /// proof, borrowed or owned, from the kept codeword or encoded again, from moved or
 /// fresh words, are leanPCS's own prover's on the whole stack.
 #[test]
@@ -230,6 +230,7 @@ fn zero_lanes_left_out_change_no_proof() {
             shapes: &[],
             keep_codeword: keep,
             parts: if keep { 1 } else { 4 },
+            first_lane: 0,
         };
         let committed = commit_fresh(fresh, &options);
         assert_eq!(&committed.open_once(&claims[2]), &want[2], "once, fresh (kept: {keep})");
@@ -276,6 +277,7 @@ fn run_shaped_lanes_parts_and_words_apart_change_no_proof() {
             shapes: &shapes,
             keep_codeword: keep,
             parts,
+            first_lane: 0,
         };
         let committed = commit_leading_with(full.clone(), n, &options);
         let claim = committed.claim(p.clone(), evaluate(&full, &p));

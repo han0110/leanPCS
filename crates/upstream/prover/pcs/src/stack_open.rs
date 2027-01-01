@@ -137,7 +137,8 @@ impl RingSwitchOpen {
 ///
 /// `stack` is the committed message (not stored in [`ProverData`]), consumed: it goes once nothing reads it, after
 /// level 0's fold rounds or, when the commit kept no codeword, after the L0 open. It is the `2^log_n`-word stack truncated
-/// to the lane blocks that carry data, zero past them. `config.log_inv_rates[0]` must be the commit's
+/// to the lane blocks that carry data, zero past them (and, [added here], from the commitment's first lane,
+/// `CommitOptions::first_lane`, zero before it: point claims only). `config.log_inv_rates[0]` must be the commit's
 /// `log_inv_rate` (enforced by shape asserts inside the WHIR prover).
 ///
 /// # Errors
@@ -168,6 +169,11 @@ pub fn open_batch_mixed_whir_stacked<const N: usize, H: TreeHash<N>>(
     assert!(
         ring.claims.len() + point_claims.len() <= MAX_STACKED_CLAIMS,
         "at most MAX_STACKED_CLAIMS stacked claims"
+    );
+    // [Added here.] A ring switch reads `stack` at its offsets, so from lane 0.
+    assert!(
+        ring.claims.is_empty() || prover_data.first_lane == 0,
+        "a ring switch on a stack from lane 0"
     );
     let span = tracing::info_span!("Ring switch").entered();
 
@@ -234,7 +240,6 @@ pub fn open_batch_mixed_whir_stacked<const N: usize, H: TreeHash<N>>(
 
     // 4. One WHIR over the full stack against the combined claim (the
     //    prover takes the stack; no copy).
-    let lanes = stack.len() >> lane_vars;
     super::whir::recursive_prover_with_prepared_basis(
         config,
         log_n,
@@ -242,7 +247,6 @@ pub fn open_batch_mixed_whir_stacked<const N: usize, H: TreeHash<N>>(
         initial_basis,
         target,
         prover_data.into(),
-        lanes,
         // In low memory, the deeper levels keep no codeword either.
         (super::whir::memory() == super::whir::Memory::Low).then_some(0),
         ps,
@@ -262,10 +266,8 @@ pub struct PointOpening<'p> {
 /// switch. Each opening's transcript is the one it gives alone: several share the sweep that folds the stack's lanes.
 ///
 /// `oracle` is owned, which a lone opening drops once nothing reads it, or borrowed, for another opening of the same
-/// commitment. Each opened level-0 row carries its last `carried_lanes` words: at least the lanes `stack` holds, which
-/// are the committed ones, and at most all `2^INITIAL_FOLDING_FACTOR`, the others zero. A deeper level's codeword of
-/// more than `keep_deeper` bytes is not kept where its rows can be rebuilt from its message, which is kept instead;
-/// with no `keep_deeper`, every one is kept.
+/// commitment. A deeper level's codeword of more than `keep_deeper` bytes is not kept where its rows can be rebuilt
+/// from its message, which is kept instead; with no `keep_deeper`, every one is kept.
 ///
 /// # Panics
 ///
@@ -279,7 +281,6 @@ pub fn open_points<'a, const N: usize, H: TreeHash<N>>(
     config: &WhirConfig,
     oracle: impl Into<Oracle<'a, N, H>>,
     stack: impl Into<Cow<'a, [F64]>>,
-    carried_lanes: usize,
     keep_deeper: Option<usize>,
     openings: &mut [PointOpening<'_>],
 ) -> Result<(), GrindFailed> {
@@ -332,19 +333,9 @@ pub fn open_points<'a, const N: usize, H: TreeHash<N>>(
     if let [_] = bases[..] {
         let (basis, target, ps) = bases.pop().expect("one opening");
         let prove = super::whir::recursive_prover_with_prepared_basis;
-        prove(
-            config,
-            log_n,
-            stack,
-            basis,
-            target,
-            oracle,
-            carried_lanes,
-            keep_deeper,
-            ps,
-        )
+        prove(config, log_n, stack, basis, target, oracle, keep_deeper, ps)
     } else {
-        super::whir::recursive_prover_many(config, log_n, &stack, bases, &oracle, carried_lanes, keep_deeper)
+        super::whir::recursive_prover_many(config, log_n, &stack, bases, &oracle, keep_deeper)
     }
 }
 
@@ -495,7 +486,7 @@ mod tests {
                     &ring,
                     &rings,
                 );
-                let mut lanes = LaneRounds::new(Cow::Owned(stack.clone()), projected, lane_block);
+                let mut lanes = LaneRounds::new(Cow::Owned(stack.clone()), projected, lane_block, 0);
                 let context =
                     format!("lane_vars={lane_vars}, lanes={lanes_count}, qkeccak_vars={qkeccak_vars}, offset={offset}");
                 // The reference: the stack and the weight coefficient by coefficient, lanes interleaved, the stack's

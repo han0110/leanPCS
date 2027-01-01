@@ -10,15 +10,15 @@ pub fn hash_pair(left: &[u8], right: &[u8]) -> Digest {
     keccak_hash(&pair)
 }
 
-pub(crate) fn hash_leaf(image: &[K]) -> Digest {
-    keccak_hash(&image.iter().flat_map(|word| word.to_bytes()).collect::<Vec<u8>>())
+pub(crate) fn hash_leaf(leaf: &[K]) -> Digest {
+    keccak_hash(&leaf.iter().flat_map(|word| word.to_bytes()).collect::<Vec<u8>>())
 }
 
 /// One query's whole path, as a walk of an opening rebuilds it ([`crate::Read`]).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MerklePath {
     pub leaf_index: u64,
-    /// The whole leaf image, its zero prefix included.
+    /// The leaf's words.
     pub leaf: Vec<K>,
     /// Bottom level first.
     pub siblings: Vec<[u8; 32]>,

@@ -145,6 +145,63 @@ the CPU tiers (`crates/tiers`), the bindings and `bench`.
   past `2^23` rows) or 4,500 leanSPHINCS ones (its KECCAK table past `2^22`), where the budget admits 50,000 and 8,000,
   the prover refuses the node (`ProvingFailed`, a stack of `2^31` words); 200,000 admitted 12,500 and 2,000, which fit.
 
+- **A level-0 leaf lists its lanes from lane 0** (2026-12-30, as leanVM pull request 1289, merged as `eaeedfd1`): a
+  leaf of a level-0 tree is the words of its lanes in order, lane 0 first, where it was the zeros of the lanes a
+  commitment leaves out, then the committed lanes from the last down. In a leanVM proof's trees (Keccak-256) a leaf is
+  the committed lanes alone, the 33 to 64 its stack fills; a leanPCS leaf (SHAKE256-320) is all 64 lanes. The plain
+  pinned digests of `lean_pcs_prover`, at `n = 16 … 20` and 24, 26, 28, are that pull request's. The guest and
+  `aggregation`: the next item.
+  - `verifier`: `Tree::open` and `Transcript::merkle` take the leaf's words alone (`leaf_words`: no `row_words`, no
+    zeros in front), `whir.rs`'s `lanes_of` reads a level-0 leaf as it comes and pads it with zeros; `lean_pcs_verifier`
+    (`hash.rs`) the same.
+  - `prover/pcs`: the encoder's rows are lane 0 first, their zero padding at the end (`ntt/stage.rs`, its `Stage`
+    without `row_words`; `split.rs`; `plan.rs`'s `pad`); `merkle.rs` hashes a row cut or zero-extended to its leaf
+    (`MerkleBuilder::new(num_leaves, row_words, zero_words, leaf_words)`), and its `CutTree` keeps the leaves' shape:
+    `leaf` gives a fetched row's part of its leaf and `open` takes the group's positions and rows (no `fetched_row`);
+    `whir.rs` opens rows in that order.
+  - **Kept here, turned around**: leanVM deleted the hashing from a shared sponge state (`keccak256::zero_prefix_state`,
+    `LeafHasher`'s state), which its shorter leaves do not need. A leanPCS leaf is all 64 lanes, so the state stays,
+    for the zeros at the head of a leaf: `CommitOptions::first_lane` (a commitment whose first lanes are zero leaves
+    them out: neither held, encoded nor read; `Split::new`'s `first`, `LaneRounds::new`'s and `fold_lanes`'s `first`,
+    `lean_pcs_prover`'s `Committed::first_lane`) and the leading lanes told zero give `zero_words`, whose whole blocks
+    are absorbed once (π2's `Q`, `docs/recursion.md`). `CommitOptions::whole_leaves` says whether a leaf is every lane
+    (`lean_pcs_prover` sets it) or the committed ones (leanVM's); an opening's leaves are its commitment's, so
+    `open_points` and the level-0 provers take no `carried_lanes`.
+  - Tests: `pcs`'s `truncated_lanes_match_an_explicit_zero_tail` takes a first lane and both kinds of leaves, and
+    `split_lanes_give_the_plain_encode` lanes left out in front; `pcs`'s `tests/leaf_order.rs` (both kinds of leaves at
+    every rate, from a first lane, told or found, kept or rebuilt, in parts: the dense commitment's root and opening,
+    which `verifier::verify_whir` accepts with the leaf's lane count and no other; a changed, reversed or rotated leaf
+    rejected) and `lean_pcs_prover`'s `first_lane_tests.rs` (the same on leanPCS's trees); `merkle.rs`'s
+    `leaves_of_rows_match_their_images` (for `padded_rows_tree_matches_full_width`) and
+    `every_leaf_geometry_hashes_and_opens_as_its_image`; `lean_pcs_prover`'s
+    `lanes_from_a_first_lane_give_the_bytes_of_the_zero_extended_table` (a few cases by default, every one in the
+    ignored `every_first_lane_gives_the_bytes_of_the_zero_extended_table`; the larger sweeps of the two files above are
+    ignored too). Gone with what it tested: `verifier`'s `merkle_rejects_a_leaf_with_a_nonzero_left_out_word`.
+    `stack_open` asserts that a ring switch reads a stack from lane 0.
+- **The level-0 leaf in the aggregation** (2026-12-30; the leaf: the item above): the guest hashes a child's leaf as
+  the lanes it holds and folds its words as they come.
+  - the guest: `level0_leaf` hashes a child's leaf as its `n` hinted lanes (`keccak_cells` with `len = 8 n`: an odd
+    `n`'s last lane is alone in its cell and proved in `K`), `level0_fold` folds the leaf's word `l` by the eq table's
+    entry `l`, and `level0_row`, `level0_rows` take `n = 64 - z`, one arm for each count `z` of lanes left out
+    (`ZERO_LANES_CAP`, as before); `pcs_leaf0` folds a leanPCS leaf's lanes in that order (it hashes the same cells);
+    the table `LIG_LEAF_CELLS` is gone (`opening_query` computes a deeper level's `3 * 2^folds / 2` cells);
+  - `aggregation`: `child.rs`'s `merkle_hints` gives a level-0 row as its leaf's words (the replay's
+    `MerklePath::leaf`, the proof's words); `placeholders.rs` without `LIG_LEAF_CELLS` and
+    `OpeningShape::row_words`; the tests `level0_rows_are_the_native_leaves` (the leaf at every count of lanes) and
+    `an_odd_leafs_last_lane_is_proved_in_k` (new, after leanVM's `a_second_lane_in_an_odd_leafs_last_cell_is_refused`:
+    here a row is hinted a lane a cell); the openings cache's `VERSION` 3; `PROTOCOL_VERSION` 19 (from 18), the guest's
+    Fiat–Shamir IV pinned anew;
+  - `lean_vm_core` (`pcs.rs`, `witness.rs`) and `aggregation`'s `lean_pcs.rs`: comments only.
+
+  A child's leaf of 62 lanes or fewer costs the guest less (a `SET` for every two lanes left out, more from 57 lanes
+  down), one of 63 lanes two cycles more for three rows (its last lane alone in a cell), and one `KECCAK` row less when
+  it holds at most 50 lanes (three blocks of 136 bytes, not four; two at 33 lanes): a node of two children runs 452,974
+  cycles where it ran 453,521 (leaves of 6 leanXMSS signatures, 62 lanes each) and 416,447 for 427,343 (leaves of 50, 41
+  lanes), and a node of two such nodes 472,391 for 473,739 and 459,377 for 479,500 (the test rate;
+  `print_recursion_costs`). A leanPCS opening
+  costs the guest the same instructions as before, and the aggregation of the benchmarks' openings takes the same time
+  and memory ([`mobile/aggregate`](../../mobile/aggregate/README.md)). The aggregate proofs attest the new openings.
+
 - **Removed: what this repository does not reach** (2026-12-21; what the aggregation needs is back since 2026-12-23,
   above):
   - `bench_harness` prints its trace tree's percentages with its own `pretty_f64` (`src/trace.rs`), not `isa`'s;
@@ -182,8 +239,8 @@ the CPU tiers (`crates/tiers`), the bindings and `bench`.
   in NEON. A batch's remainder is hashed as one zero-extended group, not one state at a time. Same digests;
   [`docs/mobile/PHONES.md`](../../docs/mobile/PHONES.md).
 - `prover/pcs/src/ntt` (the commitments' encode on aarch64, `docs/mobile/PHONES.md`): the NEON product's reduction by
-  PMULL2 and a `TBL` lookup (`kernels.rs`, `reduce_pair_tbl`, the default `NTT_RED=tbl` off macOS); the leading zero
-  words of a lane-major message's rows (`Plan::pad`) left out of the NEON sweeps (`run_layers_skipping`, the sweeps'
+  PMULL2 and a `TBL` lookup (`kernels.rs`, `reduce_pair_tbl`, the default `NTT_RED=tbl` off macOS); the zero
+  words ending a lane-major message's rows (`Plan::pad`) left out of the NEON sweeps (`run_layers_skipping`, the sweeps'
   `zero` mask); sweeps that fuse only layers whose blocks are all live when some rows are wanted (`layers.rs`,
   `live_radix`, every target); on aarch64, a lane-major gathered pass's and a rebuild's tasks one octet of lanes of a
   residue batch (`stage.rs`, `octet_tasks`), and software prefetch of their strided reads (`scratch.rs`, `prefetch`).

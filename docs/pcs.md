@@ -26,9 +26,12 @@ commitment = root (40 bytes)
   verifies `16 ≤ n ≤ 32`, leanPCS's tables (`PcsClaim::decode`). The vendored `lean_pcs_verifier`'s claim bytes are the
   draft's: no conversion.
 - **The commitment.** `root`: the SHAKE256-320 Merkle root of WHIR's commitment (the 64 lanes Reed–Solomon encoded at
-  rate `1/2`; a leaf the 64 words of a codeword position, little-endian; a node the hash of its two 40-byte children).
-  It binds at most one table (§3): no out-of-domain answer. A stack's leading lanes may be committed alone: the
-  commitment is the whole stack's (`pcs_claim::lean_pcs::commit_words`), its zero tail included.
+  rate `1/2`; a leaf the 64 words of a codeword position, lane 0 first, little-endian; a node the hash of its two
+  40-byte children). It binds at most one table (§3): no out-of-domain answer. A run of a stack's lanes may be
+  committed alone, the lanes before it and past it zero: the commitment is the whole stack's
+  (`pcs_claim::lean_pcs::commit_leading_with`, `Options::first_lane`). The zeros of the lanes before it head every
+  leaf, and each whole SHAKE256 block of them (17 lanes) is absorbed once for all leaves; the zeros past it are
+  hashed leaf by leaf.
 
 ## 2. The opening
 
@@ -53,8 +56,11 @@ codeword is unique), which needs no grind. Later levels are at the Johnson radiu
 `(2L + exc)/|E|` ([Jo26]) and the sharp Johnson list `jl`, an out-of-domain sample entering each. The proof is bytes:
 scalars from the front, Merkle openings from the back. `pcs_claim::lean_pcs::open` (and `open_parts`, `open_owned`)
 makes one opening a claim; its `Options` choose the lanes' shapes (zero, dense, runs of rows), whether the codeword is
-kept, and a commitment in parts; every option gives `lean_pcs_prover`'s dense bytes (`src/lean_pcs/tests.rs`,
-`tests/lean_pcs_reference.rs`, `tests/review_deployed_layouts.rs`).
+kept, a commitment in parts, and its first lane; every option gives `lean_pcs_prover`'s dense bytes
+(`src/lean_pcs/tests.rs`, `tests/review_deployed_layouts.rs`, `tests/lean_pcs_reference.rs`, a first lane in its
+`a_first_lane_is_lean_pcs_byte_for_byte`; `lean_pcs_prover`'s
+`lanes_from_a_first_lane_give_the_bytes_of_the_zero_extended_table` and, at every rate, `first_lane_tests.rs`), and
+the verifiers read one leaf, word `l` its lane `l`, every word bound in its place (`src/lean_pcs/leaf_tests.rs`).
 
 ## 3. Why a root binds one table
 

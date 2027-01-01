@@ -22,10 +22,10 @@ def d8tNodes : List Node := Data.d8tNodes0.toList ++ Data.d8tNodes1.toList ++ Da
 theorem d8t_nodes : (Fold.values).graph.nodes.toList = d8tNodes := by
   simp [Fold.graph, Data.d8tGraph, d8tNodes]
 
-/-- The words of D8t's setup commitment in its contract. -/
+/-- The words of D8t's setup commitment in its contract: its root's 40 bytes, big-endian, then zeros. -/
 def d8tSetup : Nat × Nat :=
-  (0x42c90b451096f5687cc3605e8bba050b3fe0c5ef527df04a3582f1d1f3871ee4,
-    0x342bb71b21a020c3000000000000000000000000000000000000000000000000)
+  let root := Spec.LeanPcs.digestBytes Data.setupD8t.root
+  (beNat (root.take 32), beNat (root.drop 32) <<< 192)
 
 theorem d8t_check : factsCheck .values d8tNodes Data.d8tSpec d8tSetup = true := by decide +kernel
 

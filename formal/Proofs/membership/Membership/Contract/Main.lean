@@ -179,13 +179,15 @@ theorem claimBytes_eq {d : Bytes} (c : Evm.Claim) (pts : List Nat) (v : Nat) (hp
   simp only [Spec.LeanPcs.Commitment.bytes, List.append_assoc]
   rfl
 
-/-- The index commitment's root, as the contract holds it: two words, the second its last 8 bytes then zeros. -/
-def idxHead : Nat := 0xb7419357c93db1ec3f4ebcd41b116dc8f21acf7dd0184f1d1fb8ae56a7cf0d04
-
-def idxTail : Nat := 0x00ff907227dc969b000000000000000000000000000000000000000000000000
-
 /-- The index root's tail word's 32 bytes: its last 8 bytes, then zeros. -/
 def idxTailBytes : Bytes := (Data.indexCommitment.bytes.drop 32) ++ List.replicate 24 0
+
+/-- The index commitment's root, as the contract holds it: two words, its first 32 bytes big-endian, then the second
+(`idxTail`) its last 8 bytes then zeros. `graph_claims` checks them against the contract graph's constants. -/
+def idxHead : Nat := beNat (Data.indexCommitment.bytes.take 32)
+
+/-- The index root's second word in the contract (`idxHead`). -/
+def idxTail : Nat := beNat idxTailBytes
 
 theorem idx_words : wordBytes (idxHead % wordModulus) ++ idxTailBytes.take 8 = Data.indexCommitment.bytes ∧
     idxTail % wordModulus = beNat idxTailBytes ∧ idxTailBytes.length = 32 := by

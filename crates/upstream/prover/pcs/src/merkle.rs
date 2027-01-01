@@ -66,12 +66,13 @@ unsafe impl TreeHash<OUT_LEN> for Keccak256 {
 /// Nodes one climb takes at most: 32 KiB of digests, which stay in L1.
 const UNIT: usize = 1 << 10;
 
-/// Staging tile for leaves whose zero padding does not end on a block boundary.
+/// Staging tile for leaves that are not their rows: cut, zero-extended, or hashed past a shared prefix.
 const STAGE_TILE_BYTES: usize = 16 << 10;
 
 /// A Merkle tree filled one aligned block of leaves at a time, from any thread.
 ///
-/// Leaf `i` is `zeros(leaf_words - row_words) ‖ row_i`, and only a row's last `data_words` may be nonzero.
+/// Leaf `i` is the first `leaf_words` words of `row_i`, the row followed by zeros if it is shorter, and a row's first
+/// `zero_words` are zero.
 ///
 /// Blocks must all have the same power-of-two size, and together cover every leaf once.
 pub(crate) struct MerkleBuilder<const N: usize, H> {
@@ -84,21 +85,21 @@ pub(crate) struct MerkleBuilder<const N: usize, H> {
 }
 
 impl<const N: usize, H: TreeHash<N>> MerkleBuilder<N, H> {
-    /// An empty tree of `num_leaves` leaves of `leaf_words`, each committing `row_words`, of which the last
-    /// `data_words` may be nonzero.
+    /// An empty tree of `num_leaves` leaves of `leaf_words`, each from a row of `row_words` whose first `zero_words`
+    /// are zero.
     ///
     /// A tree of `CUT_FROM` leaves or more is cut, so its blocks must hold whole leaf groups.
-    pub fn new(num_leaves: usize, row_words: usize, data_words: usize, leaf_words: usize) -> Self {
+    pub fn new(num_leaves: usize, row_words: usize, zero_words: usize, leaf_words: usize) -> Self {
         let cut = if num_leaves >= CUT_FROM { CUT } else { 0 };
-        Self::with_bytes(num_leaves, 8 * row_words, 8 * data_words, 8 * leaf_words, cut)
+        Self::with_bytes(num_leaves, 8 * row_words, 8 * zero_words, 8 * leaf_words, cut)
     }
 
-    fn with_bytes(num_leaves: usize, row_bytes: usize, data_bytes: usize, leaf_bytes: usize, cut: usize) -> Self {
+    fn with_bytes(num_leaves: usize, row_bytes: usize, zero_bytes: usize, leaf_bytes: usize, cut: usize) -> Self {
         assert!(num_leaves.is_power_of_two(), "num_leaves must be power of 2");
         Self {
             nodes: Nodes::new(num_leaves, cut),
             cut,
-            leaves: LeafHasher::new(row_bytes, data_bytes, leaf_bytes),
+            leaves: LeafHasher::new(row_bytes, zero_bytes, leaf_bytes),
             progress: Progress::new(num_leaves),
             hash: PhantomData,
         }
@@ -114,8 +115,8 @@ impl<const N: usize, H: TreeHash<N>> MerkleBuilder<N, H> {
     }
 
     fn absorb_bytes(&self, first_leaf: usize, rows: &[u8]) {
-        let n = rows.len() / self.leaves.row_bytes();
-        assert_eq!(rows.len(), n * self.leaves.row_bytes(), "whole rows");
+        let n = rows.len() / self.leaves.row_bytes;
+        assert_eq!(rows.len(), n * self.leaves.row_bytes, "whole rows");
         // Every shape check comes before the claim, so a claimed block is always written.
         let chunk = n.min(SCRATCH_LEAVES);
         if self.cut > 0 {
@@ -132,7 +133,7 @@ impl<const N: usize, H: TreeHash<N>> MerkleBuilder<N, H> {
             // The groups climb to the cut in a stack scratch, a chunk of leaves at a time, and only their tops are kept.
             let tops = n >> self.cut;
             let mut scratch = [MaybeUninit::<[u8; N]>::uninit(); 2 * SCRATCH_LEAVES];
-            for (k, rows) in rows.chunks_exact(chunk * self.leaves.row_bytes()).enumerate() {
+            for (k, rows) in rows.chunks_exact(chunk * self.leaves.row_bytes).enumerate() {
                 let (a, b) = scratch.split_at_mut(SCRATCH_LEAVES);
                 self.leaves.hash::<N, H>(rows, &mut a[..chunk]);
                 let (mut src, mut dst, mut m) = (a, b, chunk);
@@ -179,7 +180,7 @@ impl<const N: usize, H: TreeHash<N>> MerkleBuilder<N, H> {
     #[cfg(test)]
     fn absorb_all(&self, data: &[u8]) {
         let num_leaves = self.nodes.width(0);
-        assert_eq!(data.len(), num_leaves * self.leaves.row_bytes(), "one row per leaf");
+        assert_eq!(data.len(), num_leaves * self.leaves.row_bytes, "one row per leaf");
         // Enough blocks for every worker, each at most one unit.
         let log_tasks = (4 * parallel::num_threads()).next_power_of_two().ilog2();
         let log_block = num_leaves
@@ -187,7 +188,7 @@ impl<const N: usize, H: TreeHash<N>> MerkleBuilder<N, H> {
             .saturating_sub(log_tasks)
             .min(UNIT.ilog2())
             .max(self.cut as u32);
-        let block_bytes = self.leaves.row_bytes() << log_block;
+        let block_bytes = self.leaves.row_bytes << log_block;
         parallel::for_each(num_leaves >> log_block, |b| {
             self.absorb_bytes(b << log_block, &data[b * block_bytes..][..block_bytes]);
         });
@@ -200,10 +201,15 @@ impl<const N: usize, H: TreeHash<N>> MerkleBuilder<N, H> {
     /// Panics unless every leaf was absorbed.
     pub fn finish(self) -> CutTree<N> {
         assert!(self.progress.all_claimed(), "every leaf absorbed");
-        let (cut, num_leaves) = (self.cut, self.nodes.num_leaves);
+        let (cut, leaves, num_leaves) = (self.cut, self.leaves, self.nodes.num_leaves);
         // SAFETY: every block was absorbed once, and the last arrivals climbed every level above.
         let nodes = unsafe { self.nodes.assume_init() };
-        CutTree { nodes, cut, num_leaves }
+        CutTree {
+            nodes,
+            cut,
+            leaves,
+            num_leaves,
+        }
     }
 }
 
@@ -345,6 +351,7 @@ const CUT_FROM: usize = 1 << 12;
 pub(crate) struct CutTree<const N: usize> {
     nodes: Vec<[u8; N]>,
     cut: usize,
+    leaves: LeafHasher,
     num_leaves: usize,
 }
 
@@ -358,38 +365,31 @@ impl<const N: usize> CutTree<N> {
         self.nodes[self.nodes.len() - 1]
     }
 
-    /// Distinct groups the `positions` fall in, ascending.
-    fn groups(&self, positions: &[usize]) -> Vec<usize> {
+    /// Every leaf of the groups `positions` fall in, ascending: the rows [`Self::open`] takes.
+    pub(crate) fn group_positions(&self, positions: &[usize]) -> Vec<usize> {
         let mut groups: Vec<usize> = positions.iter().map(|&q| q >> self.cut).collect();
         groups.sort_unstable();
         groups.dedup();
-        groups
-    }
-
-    /// Every leaf of the groups `positions` fall in, ascending: the rows [`Self::open`] takes.
-    pub(crate) fn group_positions(&self, positions: &[usize]) -> Vec<usize> {
-        let groups = self.groups(positions);
         groups
             .iter()
             .flat_map(|&g| g << self.cut..(g + 1) << self.cut)
             .collect()
     }
 
-    /// The opening of `positions` ([`fiat_shamir_prover::merkle::open`]), with `row(q)` the row at `q`.
+    /// The words of the leaf at `q` that its row holds: the leaf, but for the zeros that end one longer than its row.
+    /// `q` is one of the positions `group` ([`Self::group_positions`]), whose rows are `group_rows`, back to back.
+    pub fn leaf<'a>(&self, group: &[usize], group_rows: &'a [F64], q: usize) -> &'a [F64] {
+        let k = group.binary_search(&q).expect("a fetched row");
+        &group_rows[k * self.leaves.row_words()..][..self.leaves.held_words()]
+    }
+
+    /// The opening of `positions` ([`fiat_shamir_prover::merkle::open`]).
     ///
-    /// `group_rows` are the full rows of [`Self::group_positions`], `row_words` each, back to back, hashed
-    /// as the leaves `zeros(leaf_words - row_words) ‖ row`.
-    pub fn open<'a, H: TreeHash<N>>(
-        &self,
-        positions: &[usize],
-        row_words: usize,
-        leaf_words: usize,
-        group_rows: &[F64],
-        row: impl Fn(usize) -> &'a [F64],
-    ) -> Vec<u8> {
-        let (groups, size) = (self.groups(positions), 1usize << self.cut);
-        let n = groups.len() * size;
-        assert_eq!(group_rows.len(), n * row_words, "the rows of every group");
+    /// `group_rows` are the rows at `group`, the [`Self::group_positions`] of `positions`, back to back.
+    pub fn open<H: TreeHash<N>>(&self, positions: &[usize], group: &[usize], group_rows: &[F64]) -> Vec<u8> {
+        let n = group.len();
+        assert!(n.is_multiple_of(1 << self.cut), "whole leaf groups");
+        assert_eq!(group_rows.len(), n * self.leaves.row_words(), "the rows of every group");
         // All groups' leaves as one flat tree up to the cut: a group is aligned, so no climb mixes two.
         // An uncut tree stores every node, so it needs none of them.
         let local = if self.cut == 0 || n == 0 {
@@ -398,7 +398,7 @@ impl<const N: usize> CutTree<N> {
             let mut nodes = Nodes::new(n, 0);
             // SAFETY: the nodes are ours alone, the climb writes every level it reads, and the levels kept are written.
             unsafe {
-                LeafHasher::new(8 * row_words, 8 * row_words, 8 * leaf_words)
+                self.leaves
                     .hash::<N, H>(cast_slice(group_rows), nodes.level_mut(0, 0, n));
                 nodes.climb::<H>(0, 0, n, self.cut);
                 nodes.tree.truncate(Self::start(n, self.cut));
@@ -409,87 +409,97 @@ impl<const N: usize> CutTree<N> {
             if level >= self.cut {
                 return self.nodes[Self::start(self.num_leaves, level) - Self::start(self.num_leaves, self.cut) + i];
             }
-            let width = 1usize << (self.cut - level);
-            let group = groups
-                .binary_search(&(i / width))
+            // The place in `group` of the node's first leaf.
+            let first = group
+                .binary_search(&(i << level))
                 .expect("a sibling is in an opened group");
-            local[Self::start(n, level) + group * width + i % width]
+            local[Self::start(n, level) + (first >> level)]
         };
-        let row = |q| row(q).iter().map(|word| word.0);
-        fiat_shamir_prover::merkle::open(self.num_leaves, positions, node, row)
+        // A leaf longer than its row ends with zeros.
+        let zeros = self.leaves.leaf_bytes.saturating_sub(self.leaves.row_bytes) / 8;
+        let leaf = |q| {
+            let held = self.leaf(group, group_rows, q).iter().map(|word| word.0);
+            held.chain(std::iter::repeat_n(0, zeros))
+        };
+        fiat_shamir_prover::merkle::open(self.num_leaves, positions, node, leaf)
     }
 }
 
-/// How rows become leaf digests, chosen once from the leaf shape.
+/// How rows become leaf digests: a leaf is the first `leaf_bytes` of its row, or the row followed by zeros.
 ///
-/// Whole blocks of leading zeros are one sponge state, absorbed once for every leaf.
-enum LeafHasher {
-    /// Past the shared prefix, each row is its own image.
-    Direct {
-        row_bytes: usize,
-        state: [u64; STATE_LANES],
-    },
-    /// The rest of the padding does not fill a block, so rows are staged in a tile first, zero-extended or cut.
-    Staged {
-        row_bytes: usize,
-        image: usize,
-        state: [u64; STATE_LANES],
-    },
+/// Whole blocks of zeros heading every leaf are one sponge state, absorbed once for all of them. [Kept here: leanVM
+/// hashes only the lanes a commitment holds, lane 0 first, and has no such state; a leanPCS leaf is every lane of the
+/// stack, and a commitment whose first lanes are zero (π2's `Q`) shares their blocks.]
+struct LeafHasher {
+    row_bytes: usize,
+    leaf_bytes: usize,
+    /// The zero bytes heading every leaf that `state` has absorbed: whole blocks.
+    skip: usize,
+    state: [u64; STATE_LANES],
 }
 
 impl LeafHasher {
-    /// Rows of `row_bytes`, only their last `data_bytes` nonzero, as leaves of `leaf_bytes`.
-    fn new(row_bytes: usize, data_bytes: usize, leaf_bytes: usize) -> Self {
+    /// Rows of `row_bytes`, their first `zero_bytes` zero, as leaves of `leaf_bytes`.
+    fn new(row_bytes: usize, zero_bytes: usize, leaf_bytes: usize) -> Self {
         assert!(
-            0 < data_bytes && data_bytes <= row_bytes && row_bytes <= leaf_bytes,
-            "a leaf holds its row"
+            0 < row_bytes && 0 < leaf_bytes && zero_bytes <= row_bytes.min(leaf_bytes),
+            "a leaf of a row"
         );
-        let zero_blocks = (leaf_bytes - data_bytes) / RATE;
-        let state = zero_prefix_state(zero_blocks);
-        let image = leaf_bytes - zero_blocks * RATE;
-        if image == row_bytes {
-            Self::Direct { row_bytes, state }
-        } else {
-            assert!(image <= STAGE_TILE_BYTES, "a padded leaf fits the tile");
-            Self::Staged {
-                row_bytes,
-                image,
-                state,
-            }
-        }
+        // The last block of a leaf is hashed with its padding, so it is never part of the shared prefix.
+        let zero_blocks = (zero_bytes / RATE).min((leaf_bytes - 1) / RATE);
+        let hasher = Self {
+            row_bytes,
+            leaf_bytes,
+            skip: zero_blocks * RATE,
+            state: zero_prefix_state(zero_blocks),
+        };
+        assert!(
+            hasher.direct() || leaf_bytes - hasher.skip <= STAGE_TILE_BYTES,
+            "a staged leaf fits the tile"
+        );
+        hasher
     }
 
-    fn row_bytes(&self) -> usize {
-        match *self {
-            Self::Direct { row_bytes, .. } | Self::Staged { row_bytes, .. } => row_bytes,
-        }
+    /// Whether each row is its own leaf, hashed where it lies.
+    fn direct(&self) -> bool {
+        self.skip == 0 && self.row_bytes == self.leaf_bytes
+    }
+
+    fn row_words(&self) -> usize {
+        self.row_bytes / 8
+    }
+
+    /// The words of a leaf that its row holds: all of them, but for the zeros that end a leaf longer than its row.
+    fn held_words(&self) -> usize {
+        self.row_bytes.min(self.leaf_bytes) / 8
     }
 
     /// Hash one leaf per row into `out`.
     fn hash<const N: usize, H: TreeHash<N>>(&self, rows: &[u8], out: &mut [MaybeUninit<[u8; N]>]) {
-        match *self {
-            Self::Direct { row_bytes, state } => {
-                H::hash_many(rows, row_bytes, &state, digest_bytes(out));
-            }
-            Self::Staged {
-                row_bytes,
-                image,
-                state,
-            } => {
-                // Whole batches per tile.
-                let per_tile = STAGE_TILE_BYTES / image;
-                let lanes = lanes();
-                let per_tile = if per_tile >= lanes {
-                    per_tile / lanes * lanes
-                } else {
-                    per_tile
-                };
-                let mut tile = Tile::new();
-                for (out, rows) in out.chunks_mut(per_tile).zip(rows.chunks(per_tile * row_bytes)) {
-                    let images = tile.extend(rows, row_bytes, image);
-                    H::hash_many(images, image, &state, digest_bytes(out));
-                }
-            }
+        let Self {
+            row_bytes,
+            leaf_bytes,
+            skip,
+            ref state,
+        } = *self;
+        if self.direct() {
+            return H::hash_many(rows, row_bytes, state, digest_bytes(out));
+        }
+        // Rows are staged in a tile first: the `kept` bytes of a row from `skip` on, then zeros up to `image` bytes,
+        // hashed from `state`.
+        let (kept, image) = (row_bytes.min(leaf_bytes) - skip, leaf_bytes - skip);
+        // Whole batches per tile.
+        let per_tile = STAGE_TILE_BYTES / image;
+        let lanes = lanes();
+        let per_tile = if per_tile >= lanes {
+            per_tile / lanes * lanes
+        } else {
+            per_tile
+        };
+        let mut tile = Tile::new();
+        for (out, rows) in out.chunks_mut(per_tile).zip(rows.chunks(per_tile * row_bytes)) {
+            let images = tile.extend(rows, row_bytes, skip, kept, image);
+            H::hash_many(images, image, state, digest_bytes(out));
         }
     }
 }
@@ -502,15 +512,15 @@ impl Tile {
         Self([0; STAGE_TILE_BYTES / 8])
     }
 
-    /// Lay each `row_bytes` row's last `image` bytes, or the whole row if shorter, at the end of its own `image`-byte
-    /// slot, and return the slots.
+    /// Lay the `kept` bytes from `skip` on of each `row_bytes` row at the start of its own `image`-byte slot, and
+    /// return the slots.
     ///
-    /// The bytes before each row are never written, so they stay zero.
-    fn extend(&mut self, rows: &[u8], row_bytes: usize, image: usize) -> &[u8] {
+    /// The bytes after them are never written, by this tile's one geometry, so they stay zero.
+    fn extend(&mut self, rows: &[u8], row_bytes: usize, skip: usize, kept: usize, image: usize) -> &[u8] {
         let tile: &mut [u8] = cast_slice_mut(&mut self.0);
-        let (n, kept) = (rows.len() / row_bytes, row_bytes.min(image));
+        let n = rows.len() / row_bytes;
         for (slot, row) in tile.chunks_exact_mut(image).zip(rows.chunks_exact(row_bytes)) {
-            slot[image - kept..].copy_from_slice(&row[row_bytes - kept..]);
+            slot[..kept].copy_from_slice(&row[skip..skip + kept]);
         }
         &tile[..n * image]
     }
@@ -546,15 +556,15 @@ mod tests {
     /// The tree over `num_leaves` equal byte leaves, each hashed as [`primitives::hash::hash`] of its bytes.
     fn merkle_tree(data: &[u8], num_leaves: usize) -> Vec<Hash> {
         let leaf_bytes = data.len() / num_leaves;
-        let builder = Builder::with_bytes(num_leaves, leaf_bytes, leaf_bytes, leaf_bytes, 0);
+        let builder = Builder::with_bytes(num_leaves, leaf_bytes, 0, leaf_bytes, 0);
         builder.absorb_all(data);
         builder.finish().nodes
     }
 
-    /// The tree over `num_leaves` rows of `row_words`, each hashed as `zeros(leaf_words - row_words) ‖ row`.
+    /// The tree over `num_leaves` rows of `row_words`, each hashed as `row ‖ zeros(leaf_words - row_words)`.
     fn merkle_tree_padded_rows(data: &[F64], num_leaves: usize, row_words: usize, leaf_words: usize) -> Vec<Hash> {
         assert_eq!(data.len(), row_words * num_leaves);
-        let builder = Builder::with_bytes(num_leaves, 8 * row_words, 8 * row_words, 8 * leaf_words, 0);
+        let builder = Builder::with_bytes(num_leaves, 8 * row_words, 0, 8 * leaf_words, 0);
         builder.absorb_all(cast_slice(data));
         builder.finish().nodes
     }
@@ -606,57 +616,144 @@ mod tests {
         }
     }
 
+    /// Rows of `row_words` words, the first `zero_words` of each zero and the others not.
+    fn rows_heading_zeros(num_leaves: usize, row_words: usize, zero_words: usize) -> Vec<F64> {
+        (0..row_words * num_leaves)
+            .map(|i| {
+                if i % row_words < zero_words {
+                    F64::ZERO
+                } else {
+                    F64(i.wrapping_mul(0x9E37_79B9_7F4A_7C15) as u64 | 1)
+                }
+            })
+            .collect()
+    }
+
+    /// The leaf of `row`: its first `leaf_words` words, or the row followed by zeros.
+    fn leaf_of(row: &[F64], leaf_words: usize) -> Vec<F64> {
+        let mut leaf = row[..row.len().min(leaf_words)].to_vec();
+        leaf.resize(leaf_words, F64::ZERO);
+        leaf
+    }
+
+    /// Per-leaf reference for the tree over the rows of `data`, each hashed as its leaf of `leaf_words`.
+    fn reference_tree(data: &[F64], row_words: usize, leaf_words: usize) -> Vec<Hash> {
+        let leaves = data
+            .chunks(row_words)
+            .map(|row| hash(cast_slice(&leaf_of(row, leaf_words))));
+        merkle_tree_sequential(leaves, data.len() / row_words)
+    }
+
+    /// The opening of `positions` in `tree`, the full tree over the rows of `data`.
+    fn reference_opening(
+        tree: &[Hash],
+        data: &[F64],
+        row_words: usize,
+        leaf_words: usize,
+        positions: &[usize],
+    ) -> Vec<u8> {
+        let num_leaves = data.len() / row_words;
+        let node = |level: usize, i: usize| tree[CutTree::<OUT_LEN>::start(num_leaves, level) + i];
+        let leaf = |q: usize| {
+            let leaf = leaf_of(&data[q * row_words..][..row_words], leaf_words);
+            leaf.into_iter().map(|word| word.0)
+        };
+        fiat_shamir_prover::merkle::open(num_leaves, positions, node, leaf)
+    }
+
+    /// The opening of `positions` through `tree`, built from the rows of `data`.
+    fn open(tree: &CutTree<OUT_LEN>, data: &[F64], row_words: usize, positions: &[usize]) -> Vec<u8> {
+        let group = tree.group_positions(positions);
+        let rows: Vec<F64> = group
+            .iter()
+            .flat_map(|&q| &data[q * row_words..][..row_words])
+            .copied()
+            .collect();
+        tree.open::<Keccak256>(positions, &group, &rows)
+    }
+
     #[test]
-    fn padded_rows_tree_matches_full_width() {
-        // Invariant: each leaf hashes as its zero-extended row, however the prefix splits.
-        for (num_leaves, row_words, data_words, leaf_words) in [
-            // Nothing to pad.
-            (8usize, 64usize, 64usize, 64usize),
-            (1024, 8, 8, 8),
-            // A shared prefix plus a partial block, staged.
-            (2048, 37, 37, 64),
-            (256, 27, 27, 64),
-            (64, 1, 1, 64),
-            // A prefix of whole blocks: the rows are hashed where they lie.
-            (256, 30, 30, 64),
-            (1 << 14, 47, 47, 64),
-            // A prefix shorter than one block: nothing shared, still staged.
-            (32, 5, 5, 8),
-            (256, 61, 61, 64),
+    fn leaves_of_rows_match_their_images() {
+        // Invariant: each leaf hashes as its row cut or zero-extended to the leaf, however the zeros heading it split.
+        for (num_leaves, row_words, zero_words, leaf_words) in [
+            // The row is the leaf.
+            (8usize, 64usize, 0usize, 64usize),
+            (1024, 8, 0, 8),
+            // The row, then zeros: staged.
+            (2048, 37, 0, 64),
+            (256, 27, 0, 64),
+            (64, 1, 0, 64),
+            (256, 30, 0, 64),
+            (1 << 14, 47, 0, 64),
+            (32, 5, 0, 8),
+            (256, 61, 0, 64),
             // Leaves that are not a whole number of blocks.
-            (16, 3, 3, 5),
-            (64, 7, 7, 40),
-            // Zero words heading the row complete a shared block: the row is cut.
-            (1 << 14, 48, 47, 64),
-            (256, 48, 41, 64),
-            (256, 16, 13, 64),
-            // They complete none: the row is staged whole.
-            (256, 16, 14, 64),
+            (16, 3, 0, 5),
+            (64, 7, 0, 40),
+            // A row cut to its leaf: the committed lanes of a padded row.
+            (256, 48, 0, 43),
+            (64, 8, 0, 1),
+            (1 << 14, 56, 0, 49),
+            // Zero words heading the row: whole blocks of them are shared, the rest hashed.
+            (1 << 14, 64, 17, 64),
+            (256, 64, 20, 64),
+            (256, 64, 34, 64),
+            (256, 64, 16, 64),
+            (256, 64, 63, 64),
+            (64, 48, 20, 64),
+            (64, 48, 20, 44),
+            // Zeros to the leaf's last block, which is hashed whole.
+            (64, 40, 34, 34),
+            (64, 24, 17, 17),
         ] {
-            let data: Vec<F64> = (0..row_words * num_leaves)
-                .map(|i| {
-                    if i % row_words < row_words - data_words {
-                        F64::ZERO
-                    } else {
-                        F64(i.wrapping_mul(0x9E37_79B9_7F4A_7C15) as u64 | 1)
-                    }
-                })
-                .collect();
-            let want = merkle_tree_sequential(
-                data.chunks(row_words).map(|row| {
-                    let mut image = vec![0u8; 8 * (leaf_words - row_words)];
-                    image.extend_from_slice(cast_slice(row));
-                    hash(&image)
-                }),
-                num_leaves,
-            );
-            let builder = Builder::with_bytes(num_leaves, 8 * row_words, 8 * data_words, 8 * leaf_words, 0);
+            let data = rows_heading_zeros(num_leaves, row_words, zero_words);
+            let builder = Builder::with_bytes(num_leaves, 8 * row_words, 8 * zero_words, 8 * leaf_words, 0);
             builder.absorb_all(cast_slice(&data));
             assert_eq!(
                 &builder.finish().nodes[..],
-                &want[..],
-                "num_leaves={num_leaves} row_words={row_words} data_words={data_words} leaf_words={leaf_words}"
+                &reference_tree(&data, row_words, leaf_words)[..],
+                "num_leaves={num_leaves} row_words={row_words} zero_words={zero_words} leaf_words={leaf_words}"
             );
+        }
+    }
+
+    /// Every geometry of a leaf of a row: rows and leaves of 1 to 70 words, every count of zero words heading the row,
+    /// in one block that crosses a staging tile and a hash batch, uncut and cut, the latter opened. [Added here.]
+    #[test]
+    fn every_leaf_geometry_hashes_and_opens_as_its_image() {
+        let widths = [
+            1usize, 2, 7, 8, 16, 17, 18, 24, 33, 34, 35, 40, 48, 51, 52, 56, 63, 64, 65, 68, 70,
+        ];
+        for &row_words in &widths {
+            for &leaf_words in &widths {
+                for zero_words in 0..=row_words.min(leaf_words) {
+                    for (num_leaves, cut) in [(4usize, 0usize), (256, 0), (256, CUT)] {
+                        let context = format!(
+                            "num_leaves={num_leaves} cut={cut} row_words={row_words} zero_words={zero_words} \
+                             leaf_words={leaf_words}"
+                        );
+                        let data = rows_heading_zeros(num_leaves, row_words, zero_words);
+                        let want = reference_tree(&data, row_words, leaf_words);
+                        let builder =
+                            Builder::with_bytes(num_leaves, 8 * row_words, 8 * zero_words, 8 * leaf_words, cut);
+                        builder.absorb(0, &data);
+                        let tree = builder.finish();
+                        assert_eq!(
+                            &tree.nodes[..],
+                            &want[CutTree::<OUT_LEN>::start(num_leaves, cut)..],
+                            "{context}"
+                        );
+                        if cut > 0 {
+                            let positions = [3usize, 3, 17, 100, 255];
+                            assert_eq!(
+                                open(&tree, &data, row_words, &positions),
+                                reference_opening(&want, &data, row_words, leaf_words, &positions),
+                                "{context}"
+                            );
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -668,8 +765,7 @@ mod tests {
                 .map(|i| F64(i as u64 * 0x9E37_79B9 + 1))
                 .collect();
             let full = merkle_tree_padded_rows(&data, num_leaves, row_words, leaf_words);
-            let row = |q: usize| &data[q * row_words..][..row_words];
-            let builder = Builder::with_bytes(num_leaves, 8 * row_words, 8 * row_words, 8 * leaf_words, CUT);
+            let builder = Builder::with_bytes(num_leaves, 8 * row_words, 0, 8 * leaf_words, CUT);
             builder.absorb_all(cast_slice(&data));
             let cut = builder.finish();
             assert_eq!(cut.root(), *full.last().unwrap());
@@ -679,13 +775,10 @@ mod tests {
                 vec![4, 5, 15, 16, 16],
                 (0..num_leaves).step_by(7).collect(),
             ] {
-                let group = cut.group_positions(&positions);
-                let rows: Vec<F64> = group.iter().flat_map(|&q| row(q)).copied().collect();
-                let got = cut.open::<Keccak256>(&positions, row_words, leaf_words, &rows, row);
-                let level_start = |level: usize| 2 * num_leaves - ((2 * num_leaves) >> level);
-                let node = |level: usize, i: usize| full[level_start(level) + i];
-                let row = |q| row(q).iter().map(|word| word.0);
-                assert_eq!(got, fiat_shamir_prover::merkle::open(num_leaves, &positions, node, row));
+                assert_eq!(
+                    open(&cut, &data, row_words, &positions),
+                    reference_opening(&full, &data, row_words, leaf_words, &positions)
+                );
             }
         }
     }
@@ -697,7 +790,7 @@ mod tests {
         let data: Vec<F64> = (0..row_words * num_leaves).map(|i| F64(i as u64 * 7 + 1)).collect();
         let want = merkle_tree_padded_rows(&data, num_leaves, row_words, row_words);
         for log_block in [0usize, 3, 5, 6, 9, 12] {
-            let builder = Builder::with_bytes(num_leaves, 8 * row_words, 8 * row_words, 8 * row_words, 0);
+            let builder = Builder::with_bytes(num_leaves, 8 * row_words, 0, 8 * row_words, 0);
             // Blocks arrive out of order, as the encode's tasks finish.
             for b in (0..num_leaves >> log_block).rev() {
                 let rows = row_words << log_block;
@@ -707,7 +800,7 @@ mod tests {
         }
         // A cut tree is the full tree without its lowest levels, whatever the block size.
         for log_block in [4usize, 5, 9, 12] {
-            let builder = Builder::with_bytes(num_leaves, 8 * row_words, 8 * row_words, 8 * row_words, CUT);
+            let builder = Builder::with_bytes(num_leaves, 8 * row_words, 0, 8 * row_words, CUT);
             for b in (0..num_leaves >> log_block).rev() {
                 let rows = row_words << log_block;
                 builder.absorb(b << log_block, &data[b * rows..][..rows]);
@@ -724,7 +817,7 @@ mod tests {
     #[should_panic(expected = "every leaf absorbed")]
     fn a_missing_block_is_rejected() {
         let data = vec![F64::ZERO; 8 * 16];
-        let builder = Builder::new(16, 8, 8, 8);
+        let builder = Builder::new(16, 8, 0, 8);
         builder.absorb(0, &data[..64]);
         let _ = builder.finish();
     }
@@ -733,7 +826,7 @@ mod tests {
     #[should_panic(expected = "a block absorbed twice")]
     fn a_repeated_block_is_rejected() {
         let data = vec![F64::ZERO; 8 * 16];
-        let builder = Builder::new(16, 8, 8, 8);
+        let builder = Builder::new(16, 8, 0, 8);
         builder.absorb(8, &data[..64]);
         builder.absorb(8, &data[..64]);
     }

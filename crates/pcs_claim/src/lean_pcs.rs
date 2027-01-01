@@ -20,7 +20,7 @@
 //!   claim)`); [`pcs_statement`] of a list of claims and [`block_proves`] (a leanPCS proof frame's statement); [`shake256_320`];
 //!   [`statement_file`], a statement with its openings, for leanVM's aggregation.
 //! - [`commit`], [`commit_leading`], [`commit_fresh`]: the commitments (`lean_pcs_prover::commit_leading_with`, its
-//!   zero lanes told as such and not encoded, its codeword kept or not).
+//!   zero lanes told as such and not encoded, its codeword kept or not, from a first lane: [`Options`]).
 //! - [`open`], [`open_owned`]: the opening's bytes (`lean_pcs_prover`'s `open_claim` and `open`), which
 //!   `lean_pcs_verifier::verify` reads; [`verify`], [`verify_claim`]: that verifier.
 //!
@@ -216,8 +216,8 @@ fn check_vars(n: usize) {
 }
 
 /// How a commitment is made (`lean_pcs_prover::CommitOptions`): the shape of each lane of its words, whether it keeps
-/// its codeword for the openings, and the parts each coset of a codeword not kept is encoded in. The root and every
-/// opening are the same whatever the options (the shapes must be the words').
+/// its codeword for the openings, the parts each coset of a codeword not kept is encoded in, and the lane its words
+/// start at. The root and every opening are the same whatever the first three (the shapes must be the words').
 #[derive(Clone, Copy, Debug)]
 pub struct Options<'a> {
     /// One a lane of the words (`LaneShape::Zero`, `Dense`, or `Sparse`: a run of rows in each period, zero
@@ -230,6 +230,11 @@ pub struct Options<'a> {
     /// Without a kept codeword, each coset encoded in that many pieces (a power of two), one at a time in a buffer
     /// of that fraction of the coset: less memory, the encode's gathered pass run again for each.
     pub parts: usize,
+    /// The lane of the `2^n` words the commitment's words start at (zero unless told): the lanes before it are zero,
+    /// and are neither held, encoded nor read. A leaf lists its lanes from lane 0, so every whole SHAKE256 block of
+    /// zeros they head it with (17 lanes a block) is absorbed once for all leaves (π2's `Q`, whose first 20 lanes are
+    /// zero: `docs/recursion.md`). This is part of what is committed.
+    pub first_lane: usize,
 }
 
 impl Options<'_> {
@@ -239,12 +244,13 @@ impl Options<'_> {
             shapes: &[],
             keep_codeword,
             parts: 1,
+            first_lane: 0,
         }
     }
 }
 
-/// `lean_pcs_prover::commit_leading_with` of `words` (whole lanes, the leading ones of the `2^n`), their shapes the
-/// options' or, if those are empty, their all-zero lanes `zero` (found by the caller) told as such.
+/// `lean_pcs_prover::commit_leading_with` of `words` (whole lanes of the `2^n`, from the options' first lane), their
+/// shapes the options' or, if those are empty, their all-zero lanes `zero` (found by the caller) told as such.
 fn commit_shaped(words: Vec<F64>, n: usize, zero: Option<&[bool]>, options: &Options<'_>) -> Committed {
     let mut found = Vec::new();
     let options = commit_options(words.len(), n, zero, options, &mut found);
@@ -280,15 +286,17 @@ fn commit_options<'a>(
         shapes,
         keep_codeword: options.keep_codeword,
         parts: options.parts,
+        first_lane: options.first_lane,
+        ..CommitOptions::default()
     }
 }
 
-fn check_leading(words: &[F64], n: usize) {
+fn check_leading(words: &[F64], n: usize, first_lane: usize) {
     check_vars(n);
     let lane = 1usize << (n - LANE_FOLD);
     assert!(
-        !words.is_empty() && words.len().is_multiple_of(lane) && words.len() <= 1 << n,
-        "whole leading lanes of the 2^n words"
+        !words.is_empty() && words.len().is_multiple_of(lane) && first_lane * lane + words.len() <= 1 << n,
+        "whole lanes of the 2^n words"
     );
 }
 
@@ -301,22 +309,10 @@ pub fn commit_leading(words: Vec<F64>, n: usize, keep_codeword: bool) -> Committ
     commit_leading_with(words, n, &Options::keeping(keep_codeword))
 }
 
-/// [`commit_leading`] keeping no codeword, each coset encoded in `parts` parts (a power of two).
-pub fn commit_leading_in_parts(words: Vec<F64>, n: usize, parts: usize) -> Committed {
-    commit_leading_with(
-        words,
-        n,
-        &Options {
-            shapes: &[],
-            keep_codeword: false,
-            parts,
-        },
-    )
-}
-
-/// [`commit_leading`] with `options`: the lanes' shapes told (else the all-zero lanes found), the parts.
+/// [`commit_leading`] with `options`: the lanes' shapes told (else the all-zero lanes found), the parts, and the
+/// lane `words` start at ([`Options::first_lane`]: the lanes before it zero).
 pub fn commit_leading_with(words: Vec<F64>, n: usize, options: &Options<'_>) -> Committed {
-    check_leading(&words, n);
+    check_leading(&words, n, options.first_lane);
     let zero = options
         .shapes
         .is_empty()
@@ -328,7 +324,7 @@ pub fn commit_leading_with(words: Vec<F64>, n: usize, options: &Options<'_>) -> 
 /// commitment's [`crate::Oracle`], which [`crate::Oracle::open`] opens with the same words lent back. The same
 /// commitment.
 pub fn commit_leading_lent(words: &[F64], n: usize, options: &Options<'_>) -> crate::Oracle {
-    check_leading(words, n);
+    check_leading(words, n, options.first_lane);
     assert!(!options.keep_codeword, "no codeword kept");
     let zero = options
         .shapes
@@ -378,7 +374,7 @@ impl Committed {
 
     /// The claim at `point` with `f`'s value there.
     pub fn claim_at(&self, point: Vec<F192>) -> PcsClaim {
-        let value = crate::evaluate_lanes(self.words(), &point);
+        let value = crate::evaluate_lanes_from(self.words(), self.first_lane(), &point);
         self.claim(point, value)
     }
 
@@ -439,7 +435,7 @@ pub fn verify_claim(claim: &PcsClaim, proof: &[u8]) -> Result<(), leanvm_verifie
 }
 
 /// What an opening of `claim` shows of the committed words at its first level: its query positions (in the order
-/// drawn, repeats kept) and the row of `64` words it opens at each (the codeword's lanes, the last first), read off
+/// drawn, repeats kept) and the row of `64` words it opens at each (the codeword's lanes, lane 0 first), read off
 /// `proof` by replaying its transcript to them (nothing checked). For tests of what the openings reveal. `None` if
 /// the proof is too short, or the claim is not one leanPCS opens (`n` outside its tables, or a point of other than `n`
 /// coordinates).
@@ -500,3 +496,5 @@ pub fn first_level_rows(claim: &PcsClaim, proof: &[u8]) -> Option<(Vec<usize>, V
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod leaf_tests;
