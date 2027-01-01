@@ -1,6 +1,6 @@
 module
 
-public import LeanPcs.Protocol.KeccakHash
+public import LeanVM.Protocol.KeccakHash
 public import Spec.Evm.Run
 public import Spec.Pi1.Transcript
 public import Spec.Membership.Transcript
@@ -30,7 +30,7 @@ What a contract's 256-bit words are in the verifiers' terms (`Spec.Evm.Run`):
 
 namespace Base.Evm
 
-open Spec Spec.Evm Spec.Field LeanPcs.Protocol
+open Spec Spec.Evm LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol
 open Spec.Membership (rootHalves halvesRoot)
 
 /-! ## Big-endian numbers -/
@@ -130,8 +130,8 @@ theorem wordBytes_byte (w : UInt64) (k : Nat) (hk : k < 8) :
   norm_num
 
 /-- A lane's little-endian bytes, reversed, are its big-endian bytes. -/
-theorem wordBytes_reverse (w : UInt64) : (Keccak.wordBytes w).reverse = beBytes 8 w.toNat := by
-  rw [Keccak.wordBytes, ← List.map_reverse, beBytes]
+theorem wordBytes_reverse (w : UInt64) : (LeanVM.Protocol.KeccakHash.wordBytes w).reverse = beBytes 8 w.toNat := by
+  rw [LeanVM.Protocol.KeccakHash.wordBytes, ← List.map_reverse, beBytes]
   apply List.map_congr_left
   intro k hk
   exact wordBytes_byte w k (by simpa using hk)
@@ -247,14 +247,14 @@ theorem beNat_eq_zero_iff (l : Bytes) : beNat l = 0 ↔ l.all (· == 0) = true :
       simp [h]
 
 /-- A Keccak state has 136 rate bytes. -/
-@[simp] theorem length_rateBytes (s : Spec.Keccak.KeccakState) : (rateBytes s).length = 136 := by
-  simp [rateBytes, List.length_flatMap, Keccak.wordBytes]
+@[simp] theorem length_rateBytes (s : LeanVM.Semantics.KeccakState) : (rateBytes s).length = 136 := by
+  simp [rateBytes, List.length_flatMap, LeanVM.Protocol.KeccakHash.wordBytes]
 
 /-- A chain hash's 40 bytes, its state (`Value.state`). -/
-theorem state_shake (S : Spec.Keccak.KeccakState) : (Value.shake S).state = (rateBytes S).take 40 := rfl
+theorem state_shake (S : LeanVM.Semantics.KeccakState) : (Value.shake S).state = (rateBytes S).take 40 := rfl
 
 /-- **A chain hash's word** is its 40 bytes' last 32. -/
-theorem toWord_shake (S : Spec.Keccak.KeccakState) :
+theorem toWord_shake (S : LeanVM.Semantics.KeccakState) :
     (Value.shake S).toWord = beNat ((Value.shake S).state.drop 8) := by
   simp only [Value.toWord, Value.state, List.drop_take]
 

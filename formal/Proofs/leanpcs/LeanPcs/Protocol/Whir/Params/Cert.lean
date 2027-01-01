@@ -9,7 +9,7 @@
 
 module
 
-public import LeanPcs.Protocol.ToArkLib.Whir.Fold
+public import LeanVM.Protocol.ToArkLib.Whir.Fold
 public import ArkLib.Data.CodingTheory.HiddenDerivative.Parameters.Johnson.FiniteBounds
 public import LeanPcs.Protocol.ToArkLib.Whir.JohnsonCount
 
@@ -40,6 +40,7 @@ The module depends on neither field, so that the parameters' kernel check import
 -/
 
 namespace LeanPcs.Protocol.Whir.Params
+open LeanVM.Protocol LeanVM.Protocol.Whir
 
 open ReedSolomon.HiddenDerivative
 

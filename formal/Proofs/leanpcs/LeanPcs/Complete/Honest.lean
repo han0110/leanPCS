@@ -3,7 +3,7 @@ module
 public import LeanPcs.Complete.Deterministic
 public import LeanPcs.Complete.Cost
 public import Security.LeanPcs
-import LeanPcs.Common.QueryCost
+import Common.QueryCost
 
 /-!
 # The honest side of the cut experiment
@@ -24,10 +24,11 @@ search found a nonce.
 
 namespace LeanPcs.Complete
 
-open Spec.LeanPcs Spec.Keccak LeanPcs.Protocol.Rpm Spec.Field LeanPcs.Protocol Spec.Verifier
-  LeanPcs.Protocol.KeccakHash LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Prover
-open Spec.Prover (Script grindTries)
+open Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rpm LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol
+  LeanVM.Protocol.Verifier
+open LeanVM.Semantics (KeccakState)
+open LeanPcs.Field LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Prover LeanVM.Protocol.KeccakHash
+open LeanVM.Prover (grindTries)
 open OracleComp OracleSpec
 
 /-- **What the adversary's side hands the honest side**: the shape, the words, the point and
@@ -47,7 +48,7 @@ the hinted digest, then the prover's run with the hinted roots (`grindRun`) besi
 program. Whether every proof-of-work search found a nonce
 below `fuel`; true on a shape with no levels. -/
 def honestWith (fuel : ℕ) (t : Ticket) : M Bool :=
-  match ladder t.shape.n t.shape.logInvRate with
+  match Spec.LeanPcs.ladder t.shape.n t.shape.logInvRate with
   | some (first :: rest) => do
     let seed ← seedOf F t.hints.digest
     grindRun F fuel
@@ -100,8 +101,8 @@ theorem honestWith_proveLog (π : KeccakState → Id KeccakState) {shape : Shape
 
 /-- A shape with levels is valid. -/
 theorem valid_of_ladder {n logInvRate : ℕ} {levels : List Level}
-    (h : ladder n logInvRate = some levels) : Shape.Valid ⟨n, logInvRate⟩ := by
-  unfold ladder at h
+    (h : Spec.LeanPcs.ladder n logInvRate = some levels) : Shape.Valid ⟨n, logInvRate⟩ := by
+  unfold Spec.LeanPcs.ladder at h
   split at h
   · assumption
   · cases h

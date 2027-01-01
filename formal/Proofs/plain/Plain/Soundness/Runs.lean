@@ -25,7 +25,7 @@ namespace Plain.Soundness
 
 open PcsUse.Chain (always_true)
 
-open Spec Spec.Membership Spec.Field LeanPcs.Protocol Spec.Plain
+open Spec Spec.Membership LeanVM.Parameters LeanPcs.Protocol Spec.Plain LeanVM.Protocol
 open Membership.Soundness (BodyRuns always_recorded_chalsBody)
 open Security.Frame (recorded)
 open PcsUse (Always mem_commitQueries_append_left mem_commitQueries_append_right)

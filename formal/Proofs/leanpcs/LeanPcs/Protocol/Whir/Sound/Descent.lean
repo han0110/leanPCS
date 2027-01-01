@@ -26,8 +26,11 @@ pull-backs gives the descent the agreement-set extractor computes:
 -/
 
 namespace LeanPcs.Protocol.Whir.Sound
+open LeanVM.Protocol LeanVM.Protocol.Whir LeanVM.Protocol.Whir.Sound
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Prover Spec.Verifier LeanPcs.Protocol.EndToEnd Polynomial Finset
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier LeanVM.Protocol.EndToEnd
+  Polynomial Finset
+open LeanVM.Protocol.Compile (Word)
 
 @[expose] public section
 

@@ -7,7 +7,7 @@
 
 module
 
-public import LeanPcs.Common.FieldLaws
+public import Common.FieldLaws
 public import Spec.Verifier.Lib
 
 /-!
@@ -28,11 +28,13 @@ verifier whose Merkle trees and seed are hashed by one hash with digests of `w` 
 
 @[expose] public section
 
-open Spec.Verifier.Compile
+open LeanVM.Protocol.Compile
 
 namespace LeanPcs.Protocol.Compile
 
-open _root_.Spec.Field Spec.Keccak
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash
+open LeanVM.Protocol.Verifier (eOfNat gen)
+open LeanVM.Protocol (Digest256)
 
 /-- A digest of `w` 64-bit words: `Digest256` at `w = 4`. -/
 abbrev Digest (w : ℕ) : Type := Vector UInt64 w
@@ -168,47 +170,55 @@ structure RunState (w : ℕ) where
 end LeanPcs.Protocol.Compile
 end
 
-namespace Spec.Verifier.Compile
+namespace LeanVM.Protocol.Compile
 
 @[expose] public section
 
 open LeanPcs.Protocol.Compile
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 
 /-- A stock opening as an opening of the tree at any width. -/
 def Opening.wide (o : Opening) : Merkle.Opening 4 := ⟨o.leafIndex, o.leaf, o.path⟩
 
 end
-end Spec.Verifier.Compile
+end LeanVM.Protocol.Compile
 
 @[expose] public section
 namespace LeanPcs.Protocol.Compile
 
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 
 /-- An opening of the tree of four-word digests as a stock opening. -/
-def Merkle.Opening.stock (o : Merkle.Opening 4) : Spec.Verifier.Compile.Opening :=
+def Merkle.Opening.stock (o : Merkle.Opening 4) : LeanVM.Protocol.Compile.Opening :=
   ⟨o.leafIndex, o.leaf, o.path⟩
 
 end LeanPcs.Protocol.Compile
 end
 
-namespace Spec.Verifier.Compile
+namespace LeanVM.Protocol.Compile
 
 @[expose] public section
 
 open LeanPcs.Protocol.Compile
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 
 @[simp] theorem Opening.stock_wide (o : Opening) : o.wide.stock = o := rfl
 
 end
-end Spec.Verifier.Compile
+end LeanVM.Protocol.Compile
 
 @[expose] public section
 namespace LeanPcs.Protocol.Compile
 
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 
 @[simp] theorem Merkle.Opening.wide_stock (o : Merkle.Opening 4) : o.stock.wide = o := rfl
 

@@ -19,7 +19,7 @@ import LeanPcs.Protocol.Rpm.Lanes
 
 namespace PcsUse.ChainBytes
 
-open Spec Spec.Chain Spec.Field Spec.Keccak LeanPcs.Protocol.Rpm
+open Spec Spec.Chain LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rpm
 
 /-! ## Big-endian numbers -/
 

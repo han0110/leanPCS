@@ -29,9 +29,9 @@ open Security
 
 namespace PcsUse
 
-open LeanPcs Spec.LeanPcs Spec.Keccak Spec.Field Spec.LeanIsa LeanPcs.Protocol LeanPcs.Protocol.Compile
-  Spec.Verifier.Compile Spec.Prover LeanPcs.Field
-open Spec.Prover (grindTries)
+open LeanPcs Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization
+  LeanPcs.Protocol LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanPcs.Field LeanVM.Protocol
+open LeanVM.Prover (grindTries)
 open Security.Frame (recorded)
 
 /-! ## Forward answers agreeing with a function -/

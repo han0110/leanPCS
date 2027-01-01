@@ -6,17 +6,17 @@ public import Spec.Prover.Run
 public import LeanPcs.Protocol.EndToEnd.Complete.Sumcheck
 public import LeanPcs.Protocol.WithHash
 public import LeanPcs.Protocol.Whir.Complete.Opening
-import LeanPcs.WhirProver.Mle
+import LeanVM.Prover.Mle
 import LeanPcs.WhirProver.Ntt
 import LeanPcs.WhirProver.WhirTables
 import LeanPcs.WhirProver.Keccak.Reduction
-import LeanPcs.Protocol.RingVerifier
+import LeanVM.Protocol.RingVerifier
 import LeanPcs.Protocol.EndToEnd.Front.RingWeight
 import LeanPcs.Protocol.EndToEnd.Complete.Gkr
-import LeanPcs.Protocol.EndToEnd.Front.LayoutStack
-import LeanPcs.Protocol.EndToEnd.Front.LayoutArith
-import LeanPcs.Facts.Verifier
-import LeanPcs.ToMathlib.Array
+import LeanVM.Protocol.EndToEnd.Front.LayoutStack
+import LeanVM.Protocol.EndToEnd.Front.LayoutArith
+import LeanVM.Facts.Verifier
+import LeanVM.ToMathlib.Array
 
 /-!
 # The executable weight table is the specification's
@@ -26,9 +26,10 @@ leanPCS's completeness and zero knowledge read it (`LeanPcs.Complete.Levels`, `L
 -/
 
 
-open Spec.Prover
+open LeanVM.Prover
 
 namespace LeanPcs.WhirProver
+open LeanVM.Prover
 
 @[expose] public section
 
@@ -47,8 +48,10 @@ equality kernel of its point on the whole stack. The scatter adds them in place
 
 namespace Enc
 
-open Spec.Field LeanPcs.Protocol.Whir LeanPcs.Protocol.Whir.Complete LeanPcs.Protocol Spec.Verifier LeanPcs.Field
-open LeanPcs.Protocol.EndToEnd Finset
+open LeanVM.Parameters LeanPcs.Protocol.Whir LeanPcs.Protocol.Whir.Complete LeanPcs.Protocol LeanVM.Protocol.Verifier
+  LeanVM.Protocol.Whir LeanVM.Protocol.Whir.Complete LeanVM.Protocol
+  LeanPcs.Field
+open LeanPcs.Protocol.EndToEnd Finset LeanVM.Protocol.EndToEnd
 
 /-! ### Scatter -/
 

@@ -29,7 +29,7 @@ four boolean coordinates and the digits of `ω_i`, is slot `s` of instruction `i
 
 namespace Pi1.Stack
 
-open Spec.Field Finset LeanPcs.Field
+open LeanVM.Parameters Finset LeanPcs.Field
 open LeanPcs.WhirProver.Enc (testBit_two_mul_add_one_succ testBit_two_mul_succ)
 
 /-! ## The two bases agree (`beta_agree`, `Pi1.Stack.BetaAgree`) -/

@@ -26,7 +26,7 @@ attribute [local irreducible] LeanPcs.Protocol.Compile.instFintypeDigest
 
 namespace LeanPcs
 
-open Spec.LeanPcs Spec.Field LeanPcs.Protocol
+open Spec.LeanPcs LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol
 open LeanPcs.Protocol.Compile
 open OracleComp OracleSpec MeasureTheory
 open scoped ENNReal

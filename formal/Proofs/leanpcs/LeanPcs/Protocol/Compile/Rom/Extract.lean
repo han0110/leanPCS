@@ -2,8 +2,8 @@ module
 
 public import LeanPcs.Protocol.Compile.Rom.Encoding
 public import LeanPcs.Protocol.ToVCVio.Rom.LoggedOracle
-public import LeanPcs.Protocol.KeccakHash
-public import LeanPcs.Common.FieldLaws
+public import LeanVM.Protocol.KeccakHash
+public import Common.FieldLaws
 public import Spec.Verifier.Lib
 public import LeanPcs.Protocol.OpenWithHashC
 
@@ -19,9 +19,10 @@ In order:
 -/
 
 
-open Spec.Verifier.Compile Spec.Prover
+open LeanVM.Protocol.Compile LeanVM.Prover
 
 namespace LeanPcs.Protocol.Compile.Rom
+open LeanVM.Protocol
 
 @[expose] public section
 
@@ -30,7 +31,7 @@ namespace LeanPcs.Protocol.Compile.Rom
 
 A log is the ordered list of the fresh queries to the two random oracles, the hash
 `H : Bytes → Digest dw`, of digests of `dw` words, and the permutation `F : KeccakState → KeccakState`, with
-their answers (`LeanPcs.Protocol.Rom.loggedRO`). The verifier's trees and seed are hashed at a hash
+their answers (`LeanVM.Protocol.Rom.loggedRO`). The verifier's trees and seed are hashed at a hash
 kit (`HashKit dw`): a message `x` of theirs is the oracle's input `x ++ kit.tag`, and
 `kit.hashAt ℓ` is the hash a log gives on messages. The random-oracle theorem reads the compiled verifier's
 computation back out of a log; that reading is sound only if no answer was guessed before it was
@@ -93,7 +94,12 @@ one with no such root (`Seeds.gen`).
 
 section
 
-open _root_.Spec.Field Spec.Keccak LeanPcs.Protocol.Rom LeanPcs.Field
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rom LeanPcs.Field LeanVM.Protocol.Rom
+open LeanVM.Protocol.Verifier (eOfNat gen)
+open LeanVM (decEqFinFunction bitLength log2Ceil)
+open LeanVM.Parameters (keccakRC keccakRho keccakPi)
+open LeanVM.Semantics (KeccakState keccakF1600)
+open LeanVM.Protocol (Digest256)
 open scoped ENNReal
 
 /- The enumerations of the digests and of `KeccakState` must never be unfolded by unification. -/
@@ -898,7 +904,12 @@ so far); the climb runs in `Option`, a missing answer failing it.
 
 section
 
-open _root_.Spec.Field Spec.Keccak LeanPcs.Field
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanPcs.Field
+open LeanVM.Protocol.Verifier (eOfNat gen)
+open LeanVM (decEqFinFunction bitLength log2Ceil)
+open LeanVM.Parameters (keccakRC keccakRho keccakPi)
+open LeanVM.Semantics (KeccakState keccakF1600)
+open LeanVM.Protocol (Digest256)
 
 variable {dw : ℕ} {kit : HashKit dw}
 

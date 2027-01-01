@@ -30,9 +30,11 @@ variable {L : ZkLayout}
 
 open LeanPcs.Natural (absorb_natural squeeze_natural absorbNonce_natural findNonceBelow_natural)
 
-open Spec.LeanPcs Spec.Field Spec.LeanIsa LeanPcs.Protocol Spec.Keccak LeanPcs.Common
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier
-open Spec.Prover (Script)
+open Spec.LeanPcs LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol LeanVM.Protocol.KeccakHash
+  LeanVM.Protocol
+  Common LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Protocol.Verifier
+open LeanVM.Prover hiding Tree Tree.root Tree.openingBytes levelsM buildTreeM runFrom
+open LeanVM.Prover (Script)
 open LeanPcs.Protocol (findNonceBelow)
 open Spec.LeanPcs.Prover LeanPcs.Prover
 open OracleComp OracleSpec OracleComp.ProgramLogic.Relational
@@ -83,8 +85,8 @@ end Coupled
 /-! ## Computations of `ZSpec` of the run -/
 
 /-- An absorption is a computation of `ZSpec`. -/
-theorem isZ_absorb (sp : Sponge) (x : E) (t : ℕ) : IsZ (Compile.absorb lazyOps.perm sp x t) :=
-  ⟨Compile.absorb callPi sp x t, by
+theorem isZ_absorb (sp : Sponge) (x : E) (t : ℕ) : IsZ (LeanVM.Protocol.Compile.absorb lazyOps.perm sp x t) :=
+  ⟨LeanVM.Protocol.Compile.absorb callPi sp x t, by
     rw [lazyOps_perm]
     exact (absorb_natural (fun x ↦ embedZ x) embedZ_pure embedZ_bind callPi sp x t).symm⟩
 
@@ -170,7 +172,7 @@ theorem driveLazy_send (x : E) (k' : E → VerifierProgram A) (sp : Sponge)
     (trees : List Tree) (front back : Bytes) (heard : History) :
     (driveLazy lazyOps fuel fallback (.send x)).run
         ⟨.read k', sp, trees, front, back, heard, false, false, false⟩ =
-      (Compile.absorb lazyOps.perm sp x dsObserve >>= fun sponge ↦
+      (LeanVM.Protocol.Compile.absorb lazyOps.perm sp x dsObserve >>= fun sponge ↦
         pure ((), LazyDriver.hear ⟨k' x, sponge, trees, front ++ x.toBytes, back, heard, false,
           false, false⟩ (.send x) ()) :
         OracleComp LSpec (Move.Answer (Move.send x : Move Word) × LazyDriver A)) := rfl
@@ -205,8 +207,8 @@ theorem driveLazy_commit (word : Word) (height width : ℕ) (k' : VerifierProgra
     (driveLazy lazyOps fuel fallback (.commit word)).run
         ⟨.commit height width k', sp, trees, front, back, heard, false, false, false⟩ =
       (Prover.buildTreeH lazyOps.hash height word >>= fun tree ↦
-        Compile.absorb lazyOps.perm sp (rootScalars tree.root).1 dsObserve >>= fun sp0 ↦
-        Compile.absorb lazyOps.perm sp0 (rootScalars tree.root).2 dsObserve >>= fun sp1 ↦
+        LeanVM.Protocol.Compile.absorb lazyOps.perm sp (rootScalars tree.root).1 dsObserve >>= fun sp0 ↦
+        LeanVM.Protocol.Compile.absorb lazyOps.perm sp0 (rootScalars tree.root).2 dsObserve >>= fun sp1 ↦
         pure ((), LazyDriver.hear ⟨k', sp1, trees ++ [tree],
           front ++ ((rootScalars tree.root).1.toBytes ++ (rootScalars tree.root).2.toBytes), back,
           heard, false, false, false⟩ (.commit word) ()) :

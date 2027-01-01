@@ -21,9 +21,11 @@ namespace LeanPcs.Zk
 
 open LeanPcs.Natural (absorb_natural squeeze_natural absorbNonce_natural findNonceBelow_natural)
 
-open Spec.LeanPcs Spec.Field Spec.LeanIsa LeanPcs.Protocol Spec.Keccak LeanPcs.Common
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier
-open Spec.Prover (Script)
+open Spec.LeanPcs LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol LeanVM.Protocol.KeccakHash
+  LeanVM.Protocol
+  Common LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Protocol.Verifier
+open LeanVM.Prover hiding Tree Tree.root Tree.openingBytes levelsM buildTreeM runFrom
+open LeanVM.Prover (Script)
 open LeanPcs.Protocol (findNonceBelow)
 open Spec.LeanPcs.Prover LeanPcs.Prover
 open OracleComp OracleSpec OracleComp.ProgramLogic.Relational

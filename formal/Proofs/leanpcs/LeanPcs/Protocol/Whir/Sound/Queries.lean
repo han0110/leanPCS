@@ -2,11 +2,12 @@ module
 
 public import LeanPcs.Protocol.Compile.SpecRules.Leaves
 public import LeanPcs.Protocol.Whir.Sound.Prob
-import LeanPcs.Protocol.ToArkLib.Whir.Counting
-import LeanPcs.Protocol.Field
+import LeanVM.Protocol.ToArkLib.Whir.Counting
+import LeanVM.Protocol.Field
 public import Mathlib.Algebra.BigOperators.Fin
 
 namespace LeanPcs.Protocol.Whir.Sound
+open LeanVM.Protocol LeanVM.Protocol.Whir
 
 @[expose] public section
 
@@ -14,7 +15,7 @@ namespace LeanPcs.Protocol.Whir.Sound
 # Uniformity of the query positions
 
 `sample_queries(transcript, 2^depth, t)` (`crates/verifier/src/whir.rs`,
-`Spec.Verifier.sampleQueries`) draws samples `c ∈ E` and reads `int(c)` (`eToNat`,
+`LeanVM.Protocol.Verifier.sampleQueries`) draws samples `c ∈ E` and reads `int(c)` (`eToNat`,
 the three limbs as one 192-bit integer); the chunks
 `(int(c) >> (k·depth)) mod 2^depth`, `k < min(192/depth, remaining)`, are the positions, a chunk
 possibly straddling two limbs.
@@ -28,8 +29,8 @@ possibly straddling two limbs.
 
 section
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Verifier Spec.Verifier.Compile.VerifierProgram
-  Finset LeanPcs.Field
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Protocol.Verifier
+  LeanVM.Protocol.Compile.VerifierProgram Finset LeanPcs.Field
 
 /-! ### `int(e)` is uniform on `[0, 2^192)` -/
 
@@ -55,7 +56,7 @@ noncomputable def eNatEquiv : E ≃ Fin ((2 ^ 64) ^ 3) :=
   Equiv.ofBijective (fun e ↦ finFunctionFinEquiv (limbDigits e))
     ((Fintype.bijective_iff_injective_and_card _).mpr
       ⟨finFunctionFinEquiv.injective.comp limbDigits_injective, by
-        rw [Spec.Field.E.card, Fintype.card_fin]; norm_num⟩)
+        rw [LeanVM.Parameters.E.card, Fintype.card_fin]; norm_num⟩)
 
 theorem eNatEquiv_val (e : E) : (eNatEquiv e : ℕ) = eToNat e := by
   rw [eToNat_eq]; rfl
@@ -154,7 +155,7 @@ theorem avg_chunks (depth n : ℕ) (hn : n * depth ≤ 192) (S : ℕ → Prop) [
     simp only [allIn, List.mem_map, List.mem_range, forall_exists_index, and_imp,
       forall_apply_eq_imp_iff₂, chunk_eq_shiftRight]
   simp only [hall]
-  rw [Finset.sum_boole, card_chunks depth n hn, Spec.Field.E.card]
+  rw [Finset.sum_boole, card_chunks depth n hn, LeanVM.Parameters.E.card]
   set a := (univ.filter fun j : Fin (2 ^ depth) ↦ S j).card
   simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
   have h192 : (2 : ENNReal) ^ 192 = 2 ^ (192 - n * depth) * (2 ^ depth) ^ n := by

@@ -16,7 +16,7 @@ public import LeanPcs.Protocol.OpenWithHashC
 
 The random-oracle theorem bounds the probability that the compiled verifier accepts a proof
 whose *extracted history* passes through a doomed boundary. The extracted history is the
-interactive history (`List Ev`, `Spec.Verifier.Compile.VerifierProgram`) of the compiled run,
+interactive history (`List Ev`, `LeanVM.Protocol.Compile.VerifierProgram`) of the compiled run,
 with every commitment's word read off the oracles' answers (`extract`): `xrunC` is the run at a
 hash kit, on the bare state of a run (`RunState`), with the hash and the permutation answered by
 partial functions `H : Bytes → Option (Digest dw)` and `F : KeccakState → Option KeccakState` (the oracles'
@@ -34,11 +34,13 @@ work, the commitments with their extracted words, and the rows the openings retu
 -/
 
 
-open Spec.Verifier.Compile
+open LeanVM.Protocol.Compile
 
 namespace LeanPcs.Protocol.Compile.Rom
+open LeanVM.Protocol
 
-open _root_.Spec.Field Spec.Keccak
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash
+open LeanVM.Semantics (KeccakState)
 
 @[expose] public section
 

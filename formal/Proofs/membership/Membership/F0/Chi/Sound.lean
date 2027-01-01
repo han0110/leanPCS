@@ -23,7 +23,7 @@ For values `w` of the cells of `membershipT 22` whose gates (`GatesIdx`), copies
 
 namespace Membership.F0.ChiClosed
 
-open Spec.Membership ChiBridge ChiWords Spec.Field
+open Spec.Membership ChiBridge ChiWords LeanVM.Parameters
 
 attribute [local irreducible] Spec.Membership.membershipBuilder ChiCircuit.membershipBuild membershipT
 

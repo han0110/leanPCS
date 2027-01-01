@@ -20,8 +20,8 @@ The calculus bounds a commitment's leaves by `64` words; leanPCS's later levels 
 
 namespace LeanPcs.Complete
 
-open Spec.LeanPcs Spec.Field LeanPcs.Protocol Spec.Verifier
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile LeanPcs.Protocol.Verifier
+open Spec.LeanPcs LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol.Verifier LeanPcs.Protocol.Compile LeanVM.Protocol
+  LeanVM.Protocol.Compile LeanPcs.Protocol.Verifier
 
 /-! ## The calculus with leaves of `W` words -/
 
@@ -253,7 +253,7 @@ end Whir
 /-- Whether the levels of `(n, logInvRate)` are admitted at height `36` and cost at most `2^20`
 quarters. -/
 def pcsCheck (n logInvRate : ℕ) : Bool :=
-  match ladder n logInvRate with
+  match Spec.LeanPcs.ladder n logInvRate with
   | some levels =>
     pcsHeightsLE 36 n levels && pcsDepthsLE n levels && decide (pcsCost 36 n levels ≤ 2 ^ 20)
   | none => false

@@ -10,8 +10,8 @@ module
 public import Spec.Prover.Ntt
 public import LeanPcs.Protocol.Whir.Complete.Encoding
 import LeanPcs.Field
-import LeanPcs.ToMathlib.Finset
-import LeanPcs.ToMathlib.Array
+import LeanVM.ToMathlib.Finset
+import LeanVM.ToMathlib.Array
 
 /-!
 # The additive NTT is the encoder
@@ -31,12 +31,14 @@ import LeanPcs.ToMathlib.Array
 -/
 
 
-open Spec.Prover
+open LeanVM.Prover
 
 namespace LeanPcs.WhirProver.Enc
+open LeanVM.Prover
 
-open Spec.Field LeanPcs.Protocol.Whir LeanPcs.Protocol.Whir.Complete LeanPcs.Protocol LeanPcs.Field
-open LeanPcs.Protocol.EndToEnd Finset
+open LeanVM.Parameters LeanPcs.Protocol.Whir LeanPcs.Protocol.Whir.Complete LeanPcs.Protocol LeanPcs.Field
+  LeanVM.Protocol.Whir LeanVM.Protocol.Whir.Complete LeanVM.Protocol
+open Finset LeanVM.Protocol.EndToEnd
 
 @[expose] public section
 
@@ -346,11 +348,21 @@ theorem ntt_getD' {κ R : ℕ} (hκ : κ ≤ 64) (msg : Array K) (p : ℕ) :
 
 theorem vector_getD {n : ℕ} (v : Vector K n) (i : ℕ) : v.getD i 0 = v.toArray.getD i 0 := rfl
 
+/-- The stack word at `64` lanes, lane by lane. -/
+theorem stackWordFast_eq_range (μ R : ℕ) (stack : Array K) (p : ℕ) :
+    stackWordFast μ R 64 stack p =
+      (List.range 64).map fun u ↦ ((stackCodes μ R 64 stack).getD u #[]).getD p 0 := by
+  have hs : (stackCodes μ R 64 stack).size = 64 := by simp only [stackCodes, Array.size_ofFn]
+  simp only [stackWordFast, stackWordFast.stackWordOf]
+  refine List.ext_getElem (by simp [hs]) fun i _ h ↦ ?_
+  have hi : i < (stackCodes μ R 64 stack).size := by simpa [hs] using h
+  simp [Array.getD_eq_getD_getElem?, hi]
+
 /-- **The executable stack word is the specification's**, at every position. -/
 theorem stackWordFast_eq {μ : ℕ} (hμ : μ ≤ 64) (R : ℕ) (q : Column μ) :
-    stackWordFast μ R q.values.toArray = stackWord μ R q := by
+    stackWordFast μ R 64 q.values.toArray = stackWord μ R q := by
   funext p
-  simp only [stackWordFast, stackWordFast.stackWordOf, stackWord, laneBits]
+  simp only [stackWordFast_eq_range, stackWord, laneBits]
   rw [show (2 : ℕ) ^ 6 = 64 from rfl]
   refine List.map_congr_left fun u hu ↦ ?_
   have hu' : u < 64 := by simpa using hu

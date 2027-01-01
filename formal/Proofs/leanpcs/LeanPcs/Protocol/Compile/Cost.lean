@@ -13,7 +13,7 @@ public import LeanPcs.Protocol.WithHash
 /-!
 # The query cost of a verifier program
 
-The compiled run (`Spec.Verifier.Compile.run`) makes, per node of the program,
+The compiled run (`LeanVM.Protocol.Compile.run`) makes, per node of the program,
 
 * `read`: one absorption, which permutes the sponge (one query) when four scalars wait;
 * `sample`: one permutation, none when a proof of work drew its challenge;
@@ -43,14 +43,19 @@ The sponge's steps, each followed by a continuation, against a total query bound
 `isTotalQueryBound_queryF_bind`.
 -/
 
-open Spec.Verifier.Compile Spec.Verifier
+open LeanVM.Protocol.Compile LeanVM.Protocol.Verifier
 
-namespace Spec.Verifier.Compile.VerifierProgram
+namespace LeanVM.Protocol.Compile.VerifierProgram
 
 @[expose] public section
 
 open LeanPcs.Protocol.Compile
-open _root_.Spec.Field Spec.Keccak
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash
+open LeanVM.Protocol.Verifier (eOfNat gen)
+open LeanVM (decEqFinFunction bitLength log2Ceil)
+open LeanVM.Parameters (keccakRC keccakRho keccakPi)
+open LeanVM.Semantics (KeccakState keccakF1600)
+open LeanVM.Protocol (Digest256)
 open LeanPcs.Protocol.Compile.Rom
 open OracleComp OracleSpec
 
@@ -194,12 +199,18 @@ theorem require (c : Prop) [Decidable c] {n : ℕ} :
 end Costs
 
 end
-end Spec.Verifier.Compile.VerifierProgram
+end LeanVM.Protocol.Compile.VerifierProgram
 
 namespace LeanPcs.Protocol.Compile
+open LeanVM.Protocol
 @[expose] public section
 
-open _root_.Spec.Field Spec.Keccak
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash
+open LeanVM.Protocol.Verifier (eOfNat gen)
+open LeanVM (decEqFinFunction bitLength log2Ceil)
+open LeanVM.Parameters (keccakRC keccakRho keccakPi)
+open LeanVM.Semantics (KeccakState keccakF1600)
+open LeanVM.Protocol (Digest256)
 open LeanPcs.Protocol.Compile.Rom
 open OracleComp OracleSpec
 
@@ -220,11 +231,11 @@ theorem isTotalQueryBound_pure' {β : Type} (b : β) (n : ℕ) :
 scalar appended, after one permutation when four scalars wait. -/
 theorem absorb_bind {β : Type} (sp : Sponge) (x : E) (tag : ℕ)
     (f : Sponge → OracleComp KeccakCalls β) :
-    (Compile.absorb callKeccakF1600 sp x tag >>= f) =
+    (LeanVM.Protocol.Compile.absorb callKeccakF1600 sp x tag >>= f) =
       if sp.pending.length = 4 then
         callKeccakF1600 (duplexInput sp) >>= fun st ↦ f ⟨st, [(x, tag)], sp.ground⟩
       else f { sp with pending := sp.pending ++ [(x, tag)] } := by
-  unfold Compile.absorb duplex
+  unfold LeanVM.Protocol.Compile.absorb duplex
   split
   next h4 =>
     simp only [rateScalars] at h4
@@ -252,9 +263,9 @@ theorem squeeze_bind_ground {β : Type} {sp : Sponge} {c : E} (hg : sp.ground = 
 theorem absorbNonce_bind {β : Type} (sp : Sponge) (n : E)
     (f : UInt64 × Sponge → OracleComp KeccakCalls β) :
     (absorbNonce callKeccakF1600 sp n >>= f) =
-      Compile.absorb callKeccakF1600 sp n dsPowNonce >>= fun sp1 ↦
+      LeanVM.Protocol.Compile.absorb callKeccakF1600 sp n dsPowNonce >>= fun sp1 ↦
         callKeccakF1600 (duplexInput sp1) >>= fun st ↦
-          f (F1600.lane st 3, ⟨st, [], some (challengeOf st)⟩) := by
+          f (LeanVM.Semantics.Keccak.lane st 3, ⟨st, [], some (challengeOf st)⟩) := by
   unfold absorbNonce duplex
   simp
 

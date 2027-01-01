@@ -24,8 +24,9 @@ is WHIR's (`LeanPcs.Protocol.Whir.Sound.Spec`, Annex B's `thm:rbr`), the fold ro
 
 namespace LeanPcs
 
-open Spec.LeanPcs Spec.Field LeanPcs.Protocol Spec.Verifier LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover
-open LeanPcs.Protocol.Whir.Sound LeanPcs.Protocol.EndToEnd Spec.Verifier.Compile.VerifierProgram
+open Spec.LeanPcs LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol.Verifier LeanPcs.Protocol.Compile LeanVM.Protocol
+  LeanVM.Protocol.Compile LeanVM.Prover LeanPcs.Protocol.Whir.Sound
+  LeanVM.Protocol.Compile.VerifierProgram LeanVM.Protocol.Whir.Sound LeanVM.Protocol.EndToEnd
 open Finset
 
 /-! ## The programs, returning their trace -/

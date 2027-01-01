@@ -4,7 +4,7 @@ public import LeanPcs.Zk.Stop.Program
 public import LeanPcs.Zk.Step.LazyWalk
 public import LeanPcs.Zk.Calls
 public import LeanPcs.Zk.Shapes
-public import LeanPcs.Common.RandomPermutationEager
+public import LeanPcs.RandomPermutationEager
 
 /-!
 # The real world with the stopped opening
@@ -23,7 +23,7 @@ transfer starts from the stopped game (`real_close_rom`).
   challenges (`Tracks`) are outside `K`, its run of the stopped program returns the same.
 * `simulateQ_fixedPerm_zkGame`: for every permutation fixed from the start, the real game and the
   stopped one are one computation, so they have one law against the lazily sampled permutation
-  (`LeanPcs.Common.prEvent_runWithRandomPermutation_congr`).
+  (`Common.prEvent_runWithRandomPermutation_congr`).
 * `real_close_rom`: the real world and `romWorld` are within `(Q + 2^82)² / 2^508`.
 -/
 
@@ -33,10 +33,11 @@ open Spec.LeanPcs.Zk Security
 
 namespace LeanPcs.Zk
 
-open Spec.LeanPcs Security.LeanPcs Spec.Keccak Spec.Field Spec.LeanIsa LeanPcs.Protocol Spec.Verifier
-  LeanPcs.Protocol.KeccakHash LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover
-open Spec.Prover (Script)
+open Spec.LeanPcs Security.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization
+  LeanPcs.Protocol LeanVM.Protocol.Verifier LeanPcs.Field LeanPcs.Protocol.Compile
+  LeanVM.Protocol.Compile LeanVM.Protocol
+open LeanVM.Prover hiding Tree Tree.root Tree.openingBytes levelsM buildTreeM runFrom
+open LeanVM.Prover (Script)
 open Spec.LeanPcs.Prover LeanPcs.Prover
 open OracleComp OracleSpec
 open scoped ENNReal
@@ -385,13 +386,13 @@ theorem runH_stopInK_of_tracks {A : Type} {p : ℕ → Prop} {Q : List E → A �
 verifier's run of the program accepts bytes with the folds its reported challenges give, outside
 `K`, the stopped program's run accepts them. -/
 theorem not_accept_of_stopped {p : ℕ → Prop} (V : VerifierProgram (List E))
-    (hT : Tracks p (fun cs a ↦ a.take Spec.Verifier.Whir.initialFold = cs.take Spec.Verifier.Whir.initialFold)
+    (hT : Tracks p (fun cs a ↦ a.take LeanVM.Parameters.Whir.initialFold = cs.take LeanVM.Parameters.Whir.initialFold)
       [] V)
     (st : PcsState) (folds : List E) (s : PcsState)
-    (hb : runH (M := Id) H π (stopInK 0 Spec.Verifier.Whir.initialFold V) st = none)
+    (hb : runH (M := Id) H π (stopInK 0 LeanVM.Parameters.Whir.initialFold V) st = none)
     (hrun : runH (M := Id) H π V st = some (folds, s))
-    (hall : (folds.take Spec.Verifier.Whir.initialFold).all (fun x ↦ !inK x) = true) : False := by
-  obtain ⟨cs', hQ, himp⟩ := runH_stopInK_of_tracks H π V 0 Spec.Verifier.Whir.initialFold [] st folds s hT hrun
+    (hall : (folds.take LeanVM.Parameters.Whir.initialFold).all (fun x ↦ !inK x) = true) : False := by
+  obtain ⟨cs', hQ, himp⟩ := runH_stopInK_of_tracks H π V 0 LeanVM.Parameters.Whir.initialFold [] st folds s hT hrun
   rw [List.nil_append] at hQ
   have := himp (by
     rw [List.drop_zero, ← hQ]
@@ -413,21 +414,21 @@ def endOf (V : VerifierProgram (List E)) (sp : Sponge) (roots : List (Digest320 
       match r with
       | some (folds, s) => pure (if s.proof.isEmpty then some folds else none)
       | none => pure none) | pure none
-  return if (folds.take Spec.Verifier.Whir.initialFold).all fun x ↦ !inK x then some proof else none
+  return if (folds.take LeanVM.Parameters.Whir.initialFold).all fun x ↦ !inK x then some proof else none
 
 /-- **The end of the opening rejects the stopped run's bytes.** -/
 theorem endOf_none {p : ℕ → Prop} (V : VerifierProgram (List E))
-    (hT : Tracks p (fun cs a ↦ a.take Spec.Verifier.Whir.initialFold = cs.take Spec.Verifier.Whir.initialFold)
+    (hT : Tracks p (fun cs a ↦ a.take LeanVM.Parameters.Whir.initialFold = cs.take LeanVM.Parameters.Whir.initialFold)
       [] V)
     (sp : Sponge) (roots : List (Digest320 × ℕ × ℕ)) (front : Bytes)
     (hb : ∀ (back : Bytes) (roots : List (Digest320 × ℕ × ℕ)),
-      runH (M := Id) H π (stopInK 0 Spec.Verifier.Whir.initialFold V) ⟨sp, front ++ back, roots⟩ = none)
+      runH (M := Id) H π (stopInK 0 LeanVM.Parameters.Whir.initialFold V) ⟨sp, front ++ back, roots⟩ = none)
     (back : Bytes) : endOf H π V sp roots (front ++ back) = pure none := by
   unfold endOf
   rcases hrun : runH (M := Id) H π V ⟨sp, front ++ back, roots⟩ with _ | ⟨folds, s⟩
   · simp only [id_bind_eq, id_pure_eq]
   · by_cases hemp : s.proof.isEmpty = true
-    · by_cases hall : (folds.take Spec.Verifier.Whir.initialFold).all (fun x ↦ !inK x) = true
+    · by_cases hall : (folds.take LeanVM.Parameters.Whir.initialFold).all (fun x ↦ !inK x) = true
       · exact (not_accept_of_stopped H π V hT _ folds s (hb back roots) hrun hall).elim
       · simp only [id_bind_eq, id_pure_eq, hemp, hall, ↓reduceIte]
         rfl
@@ -446,11 +447,11 @@ theorem zkProveH_eq_stop {n logInvRate : ℕ} (hvalid : ZkValid n logInvRate)
   split
   · rfl
   · simp only [Prover.proveH, proveStopH, verifyFoldsH, hl, id_bind_eq]
-    generalize claimSeedWith π _ _ _ = seed
+    generalize Spec.LeanPcs.claimSeedWith π _ _ _ = seed
     have hT := tracks_verifyWhir (p := fun _ ↦ True) (fun _ ↦ trivial) first rest hfold (n + 2)
       (point p).toList (committed.claimAt (point p)).value
     rcases runFromH_stop_cases H π fuel (Spec.LeanPcs.verifyWhir (first :: rest) (n + 2) (point p).toList
-      (committed.claimAt (point p)).value) 0 Spec.Verifier.Whir.initialFold
+      (committed.claimAt (point p)).value) 0 LeanVM.Parameters.Whir.initialFold
       (some (proveWhir (first :: rest) (n + 2) committed.words.toArray (point p).toList))
       ⟨seed, [], none⟩ [committed.tree] with
       h | ⟨front, hf, hp, hb⟩

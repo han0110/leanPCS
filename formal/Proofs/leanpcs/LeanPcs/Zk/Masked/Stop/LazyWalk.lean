@@ -25,12 +25,14 @@ variable {L : ZkLayout}
 open LeanPcs.Natural (absorb_natural squeeze_natural absorbNonce_natural
   findNonceBelow_natural claimSeedWith_natural)
 
-open Spec.LeanPcs Spec.Keccak Spec.Field Spec.LeanIsa LeanPcs.Protocol LeanPcs.Protocol.KeccakHash LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier
+open Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol
+  LeanVM.Protocol
+  LeanPcs.Field LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Protocol.Verifier
+open LeanVM.Prover hiding Tree Tree.root Tree.openingBytes levelsM buildTreeM runFrom
 open LeanPcs.Protocol.Whir.Complete (Follows Commits answerOf)
 open LeanPcs.Protocol.EndToEnd.Sound (Moves moves_sumcheckRoundPoly moves_sumcheck
   moves_sampleQueriesAux)
-open Spec.Prover (Script)
+open LeanVM.Prover (Script)
 open LeanPcs.Protocol (findNonceBelow)
 open Spec.LeanPcs.Prover LeanPcs.Prover
 open OracleComp OracleSpec

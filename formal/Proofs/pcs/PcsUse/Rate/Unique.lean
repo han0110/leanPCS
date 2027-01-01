@@ -24,8 +24,9 @@ cache; it cannot change either, for a structural reason that holds on every repl
 
 namespace PcsUse.Rate
 
-open LeanPcs LeanPcs.Protocol.Rpm Spec.Field LeanPcs.Protocol LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile
+open LeanPcs LeanPcs.Protocol.Rpm LeanVM.Parameters LeanPcs.Protocol LeanPcs.Field LeanPcs.Protocol.Compile
+  LeanVM.Protocol
+  LeanVM.Protocol.Compile
 open PcsUse (SimSt SpSt SpQuery SimLog)
 
 /-- **The chains' invariant**: one chain a block list, and each chain but the initial one extends a chain by an

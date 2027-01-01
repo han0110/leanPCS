@@ -72,7 +72,7 @@ theorem preR_ok {b : B0} {T Tc : LeanPcs.PermutationTranscript}
   exact ⟨hp, Tc, hpre, hc⟩
 
 /-- **Before π2's prover, recorded.** -/
-theorem alwaysR_pre0 (adversary : Setup → Security.Rpm.Comp CompletenessChoice) :
+theorem alwaysR_pre0 (adversary : Setup → Rpm.Comp CompletenessChoice) :
     AlwaysR (pre0 d program adversary) (PreR d program) := by
   unfold pre0
   refine alwaysR_lift_bind (R := fun z T ↦ ∀ st, z = some st → ∃ Tc, Tc <+: T ∧

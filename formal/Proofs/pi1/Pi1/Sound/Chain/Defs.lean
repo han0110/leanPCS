@@ -30,7 +30,7 @@ with a commitment, one without) and `B j` the rate answers turning round `j`.
 
 namespace Pi1.Sound.Chain
 
-open Spec Spec.Field LeanPcs.Protocol LeanPcs Spec.LeanPcs PcsUse.Rate Pi1.Rounds
+open Spec LeanVM.Parameters LeanPcs.Protocol LeanPcs Spec.LeanPcs PcsUse.Rate Pi1.Rounds LeanVM.Protocol
 
 /-- **A commitment's words**: their number of variables and the words. -/
 abbrev Words : Type := (n : ℕ) × Vector K (2 ^ n)

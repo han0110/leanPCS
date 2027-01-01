@@ -25,8 +25,9 @@ attribute [local irreducible] LeanPcs.Protocol.Compile.instFintypeDigest instFin
 
 namespace PcsUse
 
-open LeanPcs Spec.LeanPcs Spec.Field LeanPcs.Protocol
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover LeanPcs.Protocol.Rpm
+open LeanPcs Spec.LeanPcs LeanVM.Parameters LeanPcs.Protocol LeanPcs.Protocol.Compile LeanVM.Protocol.Compile
+  LeanVM.Protocol
+  LeanVM.Prover LeanPcs.Protocol.Rpm
 open Security.Frame (recorded)
 
 /-! ## Runs held by a transcript -/

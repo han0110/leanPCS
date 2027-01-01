@@ -2,7 +2,7 @@ module
 
 public import LeanPcs.Zk.Masked.Transfer
 import LeanPcs.Protocol.OpenWithHash
-import LeanPcs.Protocol.KeccakHash
+import LeanVM.Protocol.KeccakHash
 public import LeanPcs.Zk.Calls
 
 /-!
@@ -36,9 +36,10 @@ open LeanPcs.Zk.Calls
 
 variable {L : ZkLayout}
 
-open Spec.LeanPcs Security.LeanPcs Spec.Keccak Spec.Field Spec.LeanIsa LeanPcs.Protocol LeanPcs.Protocol.KeccakHash
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier
-open Spec.Prover (Script grindTries)
+open Spec.LeanPcs Security.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization
+  LeanPcs.Protocol LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover
+  LeanVM.Protocol.Verifier LeanVM.Protocol
+open LeanVM.Prover (Script grindTries)
 open LeanPcs.Protocol (findNonceBelow)
 open OracleComp OracleSpec
 
@@ -169,7 +170,7 @@ namespace LeanPcs.Zk.Masked
 variable {L : ZkLayout}
 
 open LeanPcs.Zk.Masked.Calls
-open Spec.Prover (grindTries)
+open LeanVM.Prover (grindTries)
 
 end LeanPcs.Zk.Masked
 

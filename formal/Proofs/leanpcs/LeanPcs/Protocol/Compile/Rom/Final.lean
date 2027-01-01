@@ -2,7 +2,7 @@ module
 
 public import LeanPcs.Protocol.Compile.Rom.Potential
 public import LeanPcs.Protocol.Compile.Rom.History
-public import LeanPcs.Protocol.KeccakHash
+public import LeanVM.Protocol.KeccakHash
 
 /-!
 # The final inequality
@@ -15,9 +15,10 @@ accepted run from a doomed boundary has potential at least one. In order:
 -/
 
 
-open Spec.Verifier.Compile Spec.Verifier Spec.Prover
+open LeanVM.Protocol.Compile LeanVM.Protocol.Verifier LeanVM.Prover
 
 namespace LeanPcs.Protocol.Compile.Rom
+open LeanVM.Protocol
 
 @[expose] public section
 
@@ -52,7 +53,12 @@ final inequality (below) uses.
 
 section
 
-open _root_.Spec.Field Spec.Keccak Spec.LeanIsa LeanPcs.Protocol.Rom LeanPcs.Field
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol.Rom
+  LeanVM.Protocol.Rom
+  LeanPcs.Field
+open LeanVM.Protocol.Verifier (eOfNat gen)
+open LeanVM (decEqFinFunction bitLength log2Ceil bytecodeWords)
+open LeanVM.Protocol (Digest256)
 
 variable {X : Type} {σ : SeedsGen kit X} {P : VerifierProgram Bool}
 
@@ -587,7 +593,10 @@ factor is the proof of work's result on its third lane, `1`.
 
 section
 
-open _root_.Spec.Field Spec.Keccak Spec.LeanIsa
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanVM.Semantics LeanVM.Arithmetization
+open LeanVM.Protocol.Verifier (eOfNat gen)
+open LeanVM (decEqFinFunction bitLength log2Ceil bytecodeWords)
+open LeanVM.Protocol (Digest256)
 open scoped ENNReal
 
 /- The enumerations of the digests and of `KeccakState` must never be unfolded by unification. -/
@@ -599,10 +608,10 @@ variable {X : Type} {σ : SeedsGen kit X} {P : VerifierProgram Bool} {cmp : Comp
 
 theorem absorb_option (F : KeccakState → Option KeccakState) (sp : Sponge) (x : E) (tag : ℕ)
     (sp' : Sponge) :
-    Compile.absorb (m := Option) F sp x tag = some sp' ↔
+    LeanVM.Protocol.Compile.absorb (m := Option) F sp x tag = some sp' ↔
       if sp.pending.length = 4 then ∃ u, F (duplexInput sp) = some u ∧ sp' = ⟨u, [(x, tag)], sp.ground⟩
       else sp' = { sp with pending := sp.pending ++ [(x, tag)] } := by
-  unfold Compile.absorb duplex
+  unfold LeanVM.Protocol.Compile.absorb duplex
   split
   next h4 =>
     simp only [rateScalars] at h4
@@ -638,9 +647,9 @@ first two lanes the challenge kept for the next squeeze. -/
 theorem absorbNonce_option (F : KeccakState → Option KeccakState) (sp : Sponge) (n : E)
     (r : UInt64 × Sponge) :
     absorbNonce (m := Option) F sp n = some r ↔
-      ∃ sp1, Compile.absorb (m := Option) F sp n dsPowNonce = some sp1 ∧
+      ∃ sp1, LeanVM.Protocol.Compile.absorb (m := Option) F sp n dsPowNonce = some sp1 ∧
         ∃ u, F (duplexInput sp1) = some u ∧
-          r = (F1600.lane u 3, ⟨u, [], some (challengeOf u)⟩) := by
+          r = (LeanVM.Semantics.Keccak.lane u 3, ⟨u, [], some (challengeOf u)⟩) := by
   unfold absorbNonce duplex
   simp only [bind, pure, Option.bind_eq_some_iff, Option.some.injEq]
   constructor
@@ -814,7 +823,7 @@ theorem absorb_step {ℓ : Log dw} (hf : ¬ Fail σ.toHashRefs ℓ) {sp : Sponge
     (hc : consume kit (extract (kit.hashAt ℓ)) h₀ pos₀ sp.pending = .done h₁ pos₁)
     (habs : ∀ p₁, pos₁ = .node p₁ → ∃ h' q, settle h₁ p₁ = some (h', q) ∧ Absorbs q)
     {x : E} {tag : ℕ} (htag : tag = 1 ∨ tag = 4) {sp' : Sponge}
-    (ha : Compile.absorb (m := Option) (lookF ℓ) sp x tag = some sp') :
+    (ha : LeanVM.Protocol.Compile.absorb (m := Option) (lookF ℓ) sp x tag = some sp') :
     ValidPending sp'.pending ∧ sp'.pending ≠ [] ∧ sp'.ground = sp.ground ∧
       ∃ h₀' pos₀', Known σ P ℓ (capOf sp'.state) (h₀', pos₀') ∧
         consume kit (extract (kit.hashAt ℓ)) h₀' pos₀' sp'.pending =

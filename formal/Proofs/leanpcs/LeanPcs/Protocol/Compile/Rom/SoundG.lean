@@ -41,11 +41,13 @@ acceptance gives the run, and `final_ineqGen` gives potential at least one.
 -/
 
 
-open Spec.Verifier.Compile
+open LeanVM.Protocol.Compile
 
 namespace LeanPcs.Protocol.Compile.Rom
+open LeanVM.Protocol
 
-open _root_.Spec.Field Spec.Keccak Spec.LeanIsa LeanPcs.Protocol.Rom
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol.Rom
+  LeanVM.Protocol.Rom
 open OracleComp OracleSpec MeasureTheory
 open scoped ENNReal
 

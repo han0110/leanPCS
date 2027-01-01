@@ -18,8 +18,8 @@ public import LeanPcs.Protocol.Rpm.Discipline
 # The duplex discipline
 
 The transfer from the two-oracle random-oracle model to the random-permutation model
-(`LeanPcs.Common.transfer2_pow508`) asks of the honest parties' direct calls of the permutation a
-*duplex discipline* (`LeanPcs.Common.Duplex`): every call absorbs a non-final block into the initial
+(`Common.transfer2_pow508`) asks of the honest parties' direct calls of the permutation a
+*duplex discipline* (`Common.Duplex`): every call absorbs a non-final block into the initial
 state or into the answer of an earlier call, keeping the capacity. On lane states this is
 `DuplexVm`: every query `F x` keeps lanes `16..24` of the zero state or of an earlier answer
 (`AdmissibleVm`); lane `16` holds the padding's last byte, lanes `17..24` the capacity.
@@ -37,11 +37,15 @@ answers `hist`, and each of its outcomes satisfies `Q` with the answers at its e
 -/
 
 namespace LeanPcs.Protocol.Rpm
+open LeanVM.Protocol
 
-open Spec.Field Spec.Keccak Spec.Verifier LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover
-  LeanPcs.Field
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanVM.Protocol.Verifier LeanPcs.Protocol.Compile
+  LeanVM.Protocol.Compile LeanVM.Prover
+open LeanVM.Semantics (KeccakState)
+open LeanVM.Protocol (Digest256)
+open LeanPcs.Field LeanVM.Parameters
 open LeanPcs.Protocol.Compile.Rom
-open Spec.Prover (searchM)
+open LeanVM.Prover (searchM)
 open LeanPcs.Protocol (findNonceBelow)
 open OracleComp OracleSpec
 
@@ -60,8 +64,8 @@ end Rules
 
 /-! ## The sponge -/
 
-theorem lane_eq_getElem_fin (a : KeccakState) (i : Fin 25) : F1600.lane a i = a[i] := by
-  simp [F1600.lane, Array.getD_eq_getD_getElem?]
+theorem lane_eq_getElem_fin (a : KeccakState) (i : Fin 25) : LeanVM.Semantics.Keccak.lane a i = a[i] := by
+  simp [LeanVM.Semantics.Keccak.lane, Array.getD_eq_getD_getElem?]
 
 /-- A permutation of the sponge keeps lanes `16..24` of its state. -/
 theorem admissibleVm_duplexInput {h : List KeccakState} {sp : Sponge} (hs : sp.state ∈ h) :
@@ -77,8 +81,8 @@ theorem duplexP_duplex {h : List KeccakState} {sp : Sponge} (hs : sp.state ∈ h
     ⟨admissibleVm_duplexInput hs, fun y ↦ List.mem_cons_self⟩
 
 theorem duplexP_absorb {h : List KeccakState} {sp : Sponge} (hs : sp.state ∈ h) (x : E) (tag : ℕ) :
-    DuplexP (Compile.absorb callKeccakF1600 sp x tag) h fun sp' h' ↦ sp'.state ∈ h' := by
-  simp only [Compile.absorb]
+    DuplexP (LeanVM.Protocol.Compile.absorb callKeccakF1600 sp x tag) h fun sp' h' ↦ sp'.state ∈ h' := by
+  simp only [LeanVM.Protocol.Compile.absorb]
   split
   · exact (duplexP_duplex hs).bind fun sp' h' hsp ↦ hsp
   · exact hs

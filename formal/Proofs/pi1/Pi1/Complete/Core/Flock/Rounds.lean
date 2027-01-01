@@ -20,7 +20,8 @@ rounds wrote reads every message, draws the prover's challenges and ends on the 
 
 namespace Pi1.Complete.Core.Flock
 
-open Spec.Field Spec.Keccak Spec Spec.Pi1 Spec.Pi1.FlockProver Finset Pi1.Rounds
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash Spec Spec.Pi1 Spec.Pi1.FlockProver Finset Pi1.Rounds
+open LeanVM.Semantics (KeccakState)
 
 variable (g : KeccakState → KeccakState)
 

@@ -29,7 +29,7 @@ open PcsUse.Chain (Born born_of_answer not_bad_of_born)
 open PcsUse.TranscriptChain (ChainRun stateOf chalOf length_stateOf born_before prevOf_eq)
 open PcsUse.Rate (chalAtRate)
 
-open Spec Spec.Membership Spec.Field LeanPcs.Protocol LeanPcs.Field
+open Spec Spec.Membership LeanVM.Parameters LeanPcs.Protocol LeanPcs.Field LeanVM.Protocol
 open PcsUse (Evals BadSet FreshBad answersOf)
 open LeanPcs (PermutationTranscript)
 open Spec.LeanPcs (Digest320)

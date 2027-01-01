@@ -4,7 +4,6 @@ module
 public import Membership.F0.Chi.Secret
 public import LeanPcs.Field
 public import Base.Field.F64
-public import LeanPcs.Field
 
 @[expose] public section
 
@@ -20,7 +19,7 @@ public import LeanPcs.Field
 
 namespace Membership.F0.ChiWords
 
-open Spec.Field LeanPcs.Field
+open LeanVM.Parameters LeanPcs.Field
 
 /-- A bit as an element of `E`. -/
 def bE (b : Bool) : E := if b then 1 else 0

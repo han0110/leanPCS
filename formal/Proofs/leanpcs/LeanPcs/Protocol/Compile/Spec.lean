@@ -46,14 +46,17 @@ commitment, an opening, and a joint bound for a sub-program with no prover move
 (`Spec.ofNoMove`), which is how the query positions of a WHIR level get their product bound.
 -/
 
-open Spec.Prover
+open LeanVM.Prover
+open LeanVM.Protocol.Compile (Word)
 
-namespace Spec.Verifier.Compile.VerifierProgram
+namespace LeanVM.Protocol.Compile.VerifierProgram
 
 @[expose] public section
 
 open LeanPcs.Protocol.Compile
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 variable {α β : Type}
 
 /-! ## Local runs -/
@@ -81,12 +84,14 @@ inductive Reach (p : VerifierProgram α) (h₀ : List Ev) : List Ev → Prop whe
       answer (h₀ ++ l) i ps = some rows → Reach p h₀ (l ++ [Ev.query rows])
 
 end
-end Spec.Verifier.Compile.VerifierProgram
+end LeanVM.Protocol.Compile.VerifierProgram
 
 namespace LeanPcs.Protocol.Compile
 @[expose] public section
 
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 variable {α β : Type}
 
 /-- A local history ends with a prover move. -/
@@ -100,7 +105,7 @@ def EndsMove (l : List Ev) : Prop :=
 /-! ## Specifications -/
 
 /-- A **specification** of the sub-program `p`: see the module docstring. -/
-structure Spec (p : Spec.Verifier.Compile.VerifierProgram α) (Pre : List Ev → Prop) (Post : α → List Ev → Prop)
+structure Spec (p : LeanVM.Protocol.Compile.VerifierProgram α) (Pre : List Ev → Prop) (Post : α → List Ev → Prop)
     (εmax L T : ENNReal) where
   /-- Doom, on the local history after `h₀`. -/
   D : List Ev → List Ev → Prop

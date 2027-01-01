@@ -3,9 +3,9 @@ module
 public import LeanPcs.Complete.ExpReplay
 public import LeanPcs.Protocol.ExperimentBridge
 public import LeanPcs.Protocol.Rpm.CostBase
-public import Security.Rpm
-public import LeanPcs.Common.Probability
-import LeanPcs.Common.QueryCost
+public import Security.Model
+public import Common.Probability
+import Common.QueryCost
 
 /-!
 # Tools for an experiment against the lazy permutation
@@ -28,11 +28,10 @@ What the cut of a completeness experiment uses, for any scheme:
 
 @[expose] public section
 
-open Security
-
 namespace LeanPcs.Complete
 
-open Spec.Keccak LeanPcs.Protocol.Rpm Spec.Field Spec.LeanIsa LeanPcs.Protocol LeanPcs.Field
+open LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rpm LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization
+  LeanPcs.Protocol LeanPcs.Field LeanVM.Protocol
 open OracleComp OracleSpec
 
 /-! ## Hashing over `π` -/

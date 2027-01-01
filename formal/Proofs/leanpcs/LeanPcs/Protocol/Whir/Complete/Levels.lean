@@ -7,13 +7,13 @@
 
 module
 
-public import LeanPcs.Protocol.Whir.Complete.Rounds
+public import LeanVM.Protocol.Whir.Complete.Rounds
 public import LeanPcs.Protocol.Whir.Complete.Script
 public import LeanPcs.Protocol.Whir.Complete.Encoding
 public import LeanPcs.WhirProver.WhirTables
-import LeanPcs.Protocol.Whir.SubspaceAt
-import LeanPcs.Protocol.Whir.Complete.Tables
-import LeanPcs.WhirProver.Mle
+import LeanVM.Protocol.Whir.SubspaceAt
+import LeanVM.Protocol.Whir.Complete.Tables
+import LeanVM.Prover.Mle
 import LeanPcs.WhirProver.Ntt
 import Mathlib.Algebra.CharP.Two
 
@@ -30,9 +30,10 @@ the out-of-domain table and the query table (`levelInv_next`); `follows_levelsA`
 -/
 
 namespace LeanPcs.Protocol.Whir.Complete
+open LeanVM.Protocol LeanVM.Protocol.Whir LeanVM.Protocol.Whir.Complete
 
-open Spec.Field Spec.Verifier LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover LeanPcs.Field
-  LeanPcs.WhirProver LeanPcs.WhirProver.Enc Finset
+open LeanVM.Parameters LeanVM.Protocol.Verifier LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover
+  LeanPcs.Field LeanPcs.WhirProver LeanPcs.WhirProver.Enc Finset
 
 @[expose] public section
 

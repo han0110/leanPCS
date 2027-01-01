@@ -10,13 +10,13 @@ public import LeanPcs.Protocol.Compile.Prover
 public import LeanPcs.Protocol.Compile.Cost
 public import Spec.Prover.Run
 public import LeanPcs.Protocol.WithHash
-import LeanPcs.ToMathlib.List
-import LeanPcs.Common.MonadMorphism
+import LeanVM.ToMathlib.List
+import Common.MonadMorphism
 
 /-!
 # The proof-of-work search against the random oracles
 
-The search (`Spec.Prover.searchM`, `Spec/Prover/Run.lean`) tries the nonces `0, 1, …, fuel - 1` in
+The search (`LeanVM.Prover.searchM`, `Spec/Prover/Run.lean`) tries the nonces `0, 1, …, fuel - 1` in
 order, each absorbed into the sponge with tag `4` and permuted, the permutation's fourth lane checked
 (`absorbNonce`).
 
@@ -28,13 +28,16 @@ order, each absorbed into the sponge with tag `4` and permuted, the permutation'
 -/
 
 
-open Spec.Verifier.Compile
+open LeanVM.Protocol.Compile
 
 namespace LeanPcs.Protocol.Compile
+open LeanVM.Protocol
 
-open _root_.Spec.Field Spec.Keccak Spec.Verifier
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanVM.Protocol.Verifier
+open LeanVM.Semantics (KeccakState)
+open LeanVM.Protocol (Digest256)
 open LeanPcs.Protocol.Compile.Rom
-open Spec.Prover (nonceOf searchM)
+open LeanVM.Prover (nonceOf searchM)
 open LeanPcs.Protocol (findNonceBelow)
 open OracleComp OracleSpec
 
@@ -71,7 +74,7 @@ section Queries
 /-- An absorption queries at most once. -/
 theorem isTotalQueryBound_absorb_le {β : Type} (sp : Sponge) (x : E) (tag : ℕ)
     {g : Sponge → OracleComp KeccakCalls β} {n : ℕ} (hg : ∀ sp', IsTotalQueryBound (g sp') n) :
-    IsTotalQueryBound (Compile.absorb callKeccakF1600 sp x tag >>= g) (n + 1) := by
+    IsTotalQueryBound (LeanVM.Protocol.Compile.absorb callKeccakF1600 sp x tag >>= g) (n + 1) := by
   rw [absorb_bind]
   split
   · exact isTotalQueryBound_queryF_bind _ fun st ↦ hg _

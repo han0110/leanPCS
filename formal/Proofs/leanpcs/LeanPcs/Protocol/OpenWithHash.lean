@@ -8,13 +8,13 @@
 
 module
 
-public import LeanPcs.Common.FieldLaws
+public import Common.FieldLaws
 public import Spec.Verifier.Lib
 public import LeanPcs.Protocol.HashKit
-public import LeanPcs.Protocol.KeccakHash
-import LeanPcs.Facts.Lanes
+public import LeanVM.Protocol.KeccakHash
+import LeanVM.Facts.Lanes
 import Mathlib.Tactic.NormNum
-import LeanPcs.Common.MonadMorphism
+import Common.MonadMorphism
 import Mathlib.Tactic.Ring
 
 /-!
@@ -40,11 +40,13 @@ tree (`pairUp_eq`, `takeDigestBack_eq`, `siblingsOf_eq`). The Keccak-256 hash ki
 
 @[expose] public section
 
-open Spec.Verifier.Compile
+open LeanVM.Protocol.Compile
 
 namespace LeanPcs.Protocol.Compile
+open LeanVM.Protocol
 
-open _root_.Spec.Field Spec.Keccak LeanPcs.Protocol.KeccakHash LeanPcs.Facts
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanVM.Protocol.Verifier
+open LeanVM.Protocol (Digest256)
 
 /-! ## Reading bytes -/
 
@@ -609,7 +611,7 @@ theorem climbLevels_natural : ∀ (height : ℕ) (nodes : List (ℕ × Digest w)
     simp only [climbLevels]
     split
     · exact hpure _
-    · simp only [hbind, LeanPcs.Common.OverPermutation.mapM_natural φ hpure hbind, hpure,
+    · simp only [hbind, HashSig.OverPermutation.mapM_natural φ hpure hbind, hpure,
         climbLevels_natural height]
       refine bind_congr fun up ↦ bind_congr fun r ↦ ?_
       split <;> exact hpure _

@@ -8,13 +8,13 @@
 module
 
 public import Spec.Verifier.Lib
-public import LeanPcs.Common.FieldLaws
-public import LeanPcs.Protocol.EndToEnd.Claims
+public import Common.FieldLaws
+public import LeanVM.Protocol.EndToEnd.Claims
 public import LeanPcs.Protocol.Compile.Cost
 import Spec.Verifier.Transcript
 public import LeanPcs.Protocol.WithHash
 public import Spec.Verifier.Keccak
-import LeanPcs.ToMathlib.List
+import LeanVM.ToMathlib.List
 import Spec.Verifier.Layout
 
 /-!
@@ -33,11 +33,12 @@ costs `1` (the sponge permutes once per four absorptions), a challenge `4` (one 
 -/
 
 
-open Spec.Verifier
+open LeanVM.Protocol.Verifier
 
 namespace LeanPcs.Protocol.Verifier
+open LeanVM.Protocol LeanVM.Protocol.Verifier
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile
 open LeanPcs.Protocol.Compile.Rom
 open OracleComp OracleSpec
 

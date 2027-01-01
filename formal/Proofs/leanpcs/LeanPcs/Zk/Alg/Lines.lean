@@ -3,11 +3,11 @@ module
 public import LeanPcs.Zk.Alg.View
 public import LeanPcs.Protocol.Whir.Complete.Opening
 import LeanPcs.Protocol.EndToEnd.Complete.Gkr
-import LeanPcs.WhirProver.Mle
+import LeanVM.Prover.Mle
 import LeanPcs.WhirProver.Ntt
 import LeanPcs.WhirProver.WhirTables
 import LeanPcs.WhirProver.WeightTable
-import LeanPcs.ToMathlib.Finset
+import LeanVM.ToMathlib.Finset
 import Mathlib.Algebra.CharP.Two
 import Mathlib.Tactic.LinearCombination
 
@@ -32,9 +32,10 @@ open Spec.LeanPcs.Zk
 
 namespace LeanPcs.Zk
 
-open Spec.Field LeanPcs.Protocol Spec.Verifier LeanPcs.Protocol.EndToEnd
-open LeanPcs.Protocol.Whir.Complete LeanPcs.Protocol.EndToEnd.Complete
-open Spec.Prover (prodRound foldPairsA basisTableA stackTableA stackWordFast ClaimDesc)
+open LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol.Verifier LeanPcs.Protocol.EndToEnd LeanVM.Protocol
+  LeanVM.Protocol.EndToEnd
+open LeanPcs.Protocol.Whir.Complete LeanPcs.Protocol.EndToEnd.Complete LeanVM.Protocol.Whir.Complete
+open LeanVM.Prover (prodRound basisTableA stackTableA stackWordFast)
 open Finset
 
 /-! ## Tables -/
@@ -124,7 +125,7 @@ theorem exists_ne_zero_one : ∃ t : E, t ≠ 0 ∧ t ≠ 1 := by
     · simp [h0]
     · simp [h t h0]
   have := Finset.card_le_card hsub
-  rw [Finset.card_univ, Spec.Field.E.card] at this
+  rw [Finset.card_univ, LeanVM.Parameters.E.card] at this
   have h2 : ({0, 1} : Finset E).card ≤ 2 := Finset.card_le_two
   omega
 
@@ -294,7 +295,7 @@ theorem toList_foldedTable (αs : List E) : ∀ table : Array E,
   | nil => intro table; rfl
   | cons a αs ih =>
     intro table
-    rw [foldedTable, List.foldl_cons, ← foldedTable, ih, LeanPcs.WhirProver.toList_foldPairsA,
+    rw [foldedTable, List.foldl_cons, ← foldedTable, ih, LeanVM.Prover.toList_foldPairsA,
       foldAll_cons]
 
 /-- The prover's table of the words is the stack table of their column. -/
@@ -313,16 +314,16 @@ theorem prodRound_eq_zero (W g : Array E) (hs : W.size = g.size)
     (h : ∀ X : E, dot (foldPairs X W.toList) (foldPairs X g.toList) = 0) :
     prodRound (W, g) = [0, 0, 0] := by
   have hpoly : ∀ X : E, polyEval (prodRound (W, g)) X = 0 := fun X ↦ by
-    rw [← h X, LeanPcs.WhirProver.polyEval_prodRound,
+    rw [← h X, LeanVM.Prover.polyEval_prodRound,
       dot_eq_sum _ _ (by rw [length_foldPairs, length_foldPairs, Array.length_toList,
         Array.length_toList, hs]), length_foldPairs, Array.length_toList]
     refine sum_congr rfl fun u hu ↦ ?_
     have hu' : u < W.size / 2 := mem_range.mp hu
     rw [getD_foldPairs X _ u (by rw [Array.length_toList]; omega),
       getD_foldPairs X _ u (by rw [Array.length_toList, ← hs]; omega)]
-    simp only [LeanPcs.WhirProver.getD_toList]
+    simp only [LeanVM.Prover.getD_toList]
     ring
-  obtain ⟨a, b, c, habc⟩ := List.length_eq_three.mp (LeanPcs.WhirProver.length_prodRound (W, g))
+  obtain ⟨a, b, c, habc⟩ := List.length_eq_three.mp (LeanVM.Prover.length_prodRound (W, g))
   rw [habc] at hpoly ⊢
   have h0 := hpoly 0
   have h1 := hpoly 1
@@ -400,7 +401,7 @@ theorem viewVanishes_of_lines {n R : ℕ} (hn : 6 ≤ n) (α : Fin 6 → E) (P :
     (hR : ∀ j < 6, tableEval Δ (linePoint α P j) = 0)
     (hf : ∀ x < 2 ^ (n - 6), (foldAll (stack₀ Δ) (List.ofFn α)).getD x 0 = 0)
     (hα : ∀ b : Fin 6, α b ≠ P ⟨n - 6 + b, by omega⟩)
-    (hrows : ∀ q ∈ Q, stackWordFast n R Δ.toArray q = List.replicate 64 0) :
+    (hrows : ∀ q ∈ Q, stackWordFast n R 64 Δ.toArray q = List.replicate 64 0) :
     ViewVanishes n R (List.ofFn P) (List.ofFn α) Q Δ := by
   have hαl : (List.ofFn α).length = 6 := by simp
   have hg : (stack₀ Δ).length = 2 ^ ((List.ofFn α).length + (n - 6)) := by

@@ -29,9 +29,10 @@ open scoped ENNReal
 
 namespace LeanPcs
 
-open Spec.LeanPcs LeanPcs.Protocol.Rpm LeanPcs.Protocol
+open Spec.LeanPcs LeanPcs.Protocol.Rpm LeanPcs.Protocol LeanVM.Protocol
   LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile LeanPcs.Protocol.Compile.Rom LeanPcs.Protocol.Rom
+open LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanPcs.Protocol.Compile.Rom LeanPcs.Protocol.Rom
+  LeanVM.Protocol.Rom
 
 /-! ## The opening phase -/
 

@@ -18,12 +18,15 @@ membership circuit's and π2's sponges read.
 
 namespace Base.Keccak
 
-open Spec.Keccak
+open LeanVM.Protocol.KeccakHash
+open LeanVM.Semantics (KeccakState)
 
 /-- **The state a sponge calls its permutation at** to absorb a block (`absorbBlockWith`'s input): the block's lanes
 XORed into the rate. -/
 def absorbInput (s : KeccakState) (block : List UInt8) : KeccakState :=
-  Vector.ofFn fun i ↦ if i.val < 17 then F1600.lane s i ^^^ littleEndianLane block i else F1600.lane s i
+  Vector.ofFn fun i ↦
+    if i.val < 17 then LeanVM.Semantics.Keccak.lane s i ^^^ littleEndianLane block i
+    else LeanVM.Semantics.Keccak.lane s i
 
 /-- Bit `j` of a byte `x ^^^ y`. -/
 theorem testBit_xor8 (x y : UInt8) (j : Nat) :
@@ -118,7 +121,7 @@ theorem padBlock_bit (s : UInt8) (hs : s.toNat < 128) (rest : List UInt8) (hr : 
 theorem bitOf_digestBytes (s : KeccakState) {p : Nat} (hp : p < 320) :
     Spec.bitOf (Spec.LeanPcs.digestBytes (Spec.LeanPcs.digest320Of s)) p = laneBits s (p / 64) (p % 64) := by
   have e : Spec.LeanPcs.digestBytes (Spec.LeanPcs.digest320Of s) =
-      (List.range 5).flatMap fun i ↦ wordBytes (F1600.lane s i) := rfl
+      (List.range 5).flatMap fun i ↦ wordBytes (LeanVM.Semantics.Keccak.lane s i) := rfl
   rw [e]
   unfold Spec.bitOf laneBits
   rw [flatMap_chunk_getD _ (fun _ ↦ rfl) 5 _ (by omega), wordBytes_bit _ (by omega) (Nat.mod_lt _ (by decide)),

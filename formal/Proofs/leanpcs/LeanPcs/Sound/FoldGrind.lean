@@ -25,8 +25,9 @@ challenge `α`. Their doom is WHIR's (`LeanPcs.Protocol.Whir.Sound.RoundInv`, An
 
 namespace LeanPcs
 
-open Spec.LeanPcs Spec.Field LeanPcs.Protocol Spec.Verifier LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover
-open LeanPcs.Protocol.Whir.Sound Spec.Verifier.Compile.VerifierProgram Finset
+open Spec.LeanPcs LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol.Verifier LeanPcs.Protocol.Compile LeanVM.Protocol
+  LeanVM.Protocol.Compile LeanVM.Prover LeanPcs.Protocol.Whir.Sound LeanVM.Protocol.Compile.VerifierProgram Finset
+  LeanVM.Protocol.Whir.Sound
 
 /-! ## The program -/
 

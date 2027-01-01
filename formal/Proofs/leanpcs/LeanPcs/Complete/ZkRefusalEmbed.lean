@@ -23,11 +23,12 @@ open Security
 
 namespace LeanPcs.Complete
 
-open Spec.Prover (grindTries)
+open LeanVM.Prover (grindTries)
 
-open Spec.LeanPcs Security.LeanPcs Spec.Keccak Spec.Field LeanPcs.Protocol
-  LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover LeanPcs.Protocol.Rpm
+open Spec.LeanPcs Security.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol
+open LeanVM.Semantics (KeccakState)
+open LeanPcs.Field LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanPcs.Protocol.Rpm
+open LeanVM.Prover hiding Tree Tree.root Tree.openingBytes levelsM buildTreeM runFrom
 open Spec.LeanPcs.Prover (Committed)
 open OracleComp OracleSpec
 open scoped ENNReal

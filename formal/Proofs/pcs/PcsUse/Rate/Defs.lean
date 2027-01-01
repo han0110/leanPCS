@@ -26,9 +26,9 @@ block of its path's end: the digest part and the rest (`RateAns`).
 
 namespace PcsUse.Rate
 
-open LeanPcs Spec.LeanPcs LeanPcs.Protocol.Rpm Spec.Field LeanPcs.Protocol
-  LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile
+open LeanPcs Spec.LeanPcs LeanPcs.Protocol.Rpm LeanVM.Parameters LeanPcs.Protocol LeanPcs.Field LeanPcs.Protocol.Compile
+  LeanVM.Protocol
+  LeanVM.Protocol.Compile
 open PcsUse (SimSt SpSt SpQuery SimLog)
 
 /-- **A rate answer**: the rate block of a path's end, its digest part of 40 bytes and the 96 more bytes. -/

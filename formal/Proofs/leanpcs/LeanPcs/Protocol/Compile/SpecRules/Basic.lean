@@ -33,7 +33,9 @@ A run of `p.bind f` is a run of `p` until `p` returns a value `a`, then a run of
 
 namespace LeanPcs.Protocol.Compile
 
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 
 public section
 
@@ -42,12 +44,14 @@ variable {α β : Type}
 end
 end LeanPcs.Protocol.Compile
 
-namespace Spec.Verifier.Compile.VerifierProgram
+namespace LeanVM.Protocol.Compile.VerifierProgram
 
 public section
 
 open LeanPcs.Protocol.Compile
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 variable {α β : Type}
 
 /-! ## Where a run leaves `p` -/
@@ -365,12 +369,14 @@ theorem reach_nil_iff {P : VerifierProgram α} {l : List Ev} : P.Reach [] l ↔ 
     | query _ ha hans ih => exact .query ih ha (by simpa using hans)
 
 end
-end Spec.Verifier.Compile.VerifierProgram
+end LeanVM.Protocol.Compile.VerifierProgram
 
 namespace LeanPcs.Protocol.Compile
 public section
 
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 variable {α β : Type}
 
 /-! ## Boundaries -/

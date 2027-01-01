@@ -7,9 +7,9 @@
 module
 
 public import LeanPcs.Protocol.EndToEnd.Complete.Sumcheck
-import LeanPcs.Protocol.Whir.Complete.Tables
-import LeanPcs.ToMathlib.Finset
-public import LeanPcs.Protocol.EndToEnd.Claims
+import LeanVM.Protocol.Whir.Complete.Tables
+import LeanVM.ToMathlib.Finset
+public import LeanVM.Protocol.EndToEnd.Claims
 import Mathlib.Algebra.CharP.Two
 import Mathlib.Algebra.BigOperators.Intervals
 
@@ -20,8 +20,10 @@ import Mathlib.Algebra.BigOperators.Intervals
 -/
 
 namespace LeanPcs.Protocol.EndToEnd.Complete
+open LeanVM.Protocol LeanVM.Protocol.EndToEnd
 
-open Spec.Field Spec.Verifier LeanPcs.Protocol.Whir.Complete LeanPcs.Field
+open LeanVM.Parameters LeanVM.Protocol.Verifier LeanPcs.Protocol.Whir.Complete LeanPcs.Field
+  LeanVM.Protocol.Whir.Complete
 open Finset
 
 @[expose] public section

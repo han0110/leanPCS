@@ -8,7 +8,7 @@
 module
 
 public import LeanPcs.Protocol.OpenWithHash
-import LeanPcs.Common.MonadMorphism
+import Common.MonadMorphism
 
 /-!
 # An opening with completed leaves
@@ -29,11 +29,12 @@ a completion applied to each leaf before it is hashed, its pieces named by `open
 
 @[expose] public section
 
-open Spec.Verifier.Compile
+open LeanVM.Protocol.Compile
 
 namespace LeanPcs.Protocol.Compile
+open LeanVM.Protocol
 
-open _root_.Spec.Field
+open LeanVM.Parameters
 
 /-- Open a commitment at `positions` from the back of the proof's bytes, in the tree of digests of
 `w` words, as the statement's `openWith` does, with `complete q` applied to the leaf at the
@@ -179,7 +180,7 @@ theorem openWithHashC_natural (root : Digest w) (height width : ℕ)
   simp only [openWithHashC_eq]
   split
   · exact hpure _
-  · simp only [hbind, LeanPcs.Common.OverPermutation.mapM_natural φ hpure hbind, hpure,
+  · simp only [hbind, HashSig.OverPermutation.mapM_natural φ hpure hbind, hpure,
       Merkle.climbLevels_natural φ hpure hbind]
     refine bind_congr fun nodes ↦ bind_congr fun r ↦ ?_
     split

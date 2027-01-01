@@ -2,7 +2,7 @@ module
 
 public import LeanPcs.Complete.Experiment
 public import LeanPcs.Zk.Alg.Layout
-import LeanPcs.Common.QueryCost
+import Common.QueryCost
 
 /-!
 # The completeness experiment of the zero-knowledge layout, cut
@@ -24,11 +24,13 @@ open Security
 
 namespace LeanPcs.Complete
 
-open Spec.Prover (grindTries)
+open LeanVM.Prover (grindTries)
 
-open Spec.LeanPcs Security.LeanPcs Spec.Keccak Spec.Field LeanPcs.Protocol Spec.Verifier
-  LeanPcs.Protocol.KeccakHash
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover LeanPcs.Protocol.Rpm
+open Spec.LeanPcs Security.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol
+  LeanVM.Protocol.Verifier
+open LeanVM.Semantics (KeccakState)
+open LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanPcs.Protocol.Rpm LeanVM.Protocol.KeccakHash
+open LeanVM.Prover hiding Tree Tree.root Tree.openingBytes levelsM buildTreeM runFrom
 open Spec.LeanPcs.Prover (Committed)
 open LeanPcs.Natural
 open OracleComp OracleSpec
@@ -37,7 +39,7 @@ open scoped ENNReal
 /-! ## The refusals -/
 
 /-- No fold challenge of level `0` lies in `K`. -/
-def foldsOk (folds : List E) : Bool := (folds.take Spec.Verifier.Whir.initialFold).all fun x ↦ !inK x
+def foldsOk (folds : List E) : Bool := (folds.take LeanVM.Parameters.Whir.initialFold).all fun x ↦ !inK x
 
 /-- **The refusal experiment of the zero-knowledge layout**: the experiment of
 `Security.LeanPcs.ZkCompleteness` up to the verifier's fold challenges. The outcome is whether the layout

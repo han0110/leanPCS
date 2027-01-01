@@ -18,7 +18,7 @@ set `Bad H m` of at most `b` digests, `H` the answers before it and `m` its mess
 probability at most `Q · b / 2^320 + Q² / 2^508`.
 
 The proof moves the game to the two random oracles of leanPCS's transfer (`LeanPcs.pcsKit`,
-`detRun_le_romGame`, at the cost `rpmError Q = Q² / 2^508`), where the indifferentiability
+`detRun_le_romGame`, at the cost `LeanVM.rpmError Q = Q² / 2^508`), where the indifferentiability
 simulator answers the adversary's calls: a query that completes a sponge path of a message `m` is
 answered with `m`'s random-oracle answer, fresh, since the cache holds only the answers of the
 paths before (`SpongeKit.CacheInv`). Each of the `Q` steps costs `b / 2^320` (`prEvent_stepBad_le`,
@@ -34,9 +34,9 @@ open scoped ENNReal
 
 namespace PcsUse
 
-open LeanPcs Spec.LeanPcs Spec.Keccak LeanPcs.Protocol.Rpm Spec.LeanIsa LeanPcs.Protocol
-  LeanPcs.Protocol.KeccakHash LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile
+open LeanPcs Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rpm LeanVM.Parameters LeanVM.Semantics
+  LeanVM.Arithmetization LeanPcs.Protocol LeanPcs.Field LeanPcs.Protocol.Compile
+  LeanVM.Protocol.Compile LeanVM.Protocol
 
 /-! ## The answers of a transcript -/
 
@@ -591,12 +591,12 @@ theorem romGame_recordPerm {α : Type} (A : OracleComp (Common.permutationOracle
 
 open Classical in
 /-- **An event of the simulator's log, for a deterministic adversary**: bounded by `β` on the simulated run of every
-adversary of at most `Q` queries, it has probability at most `β + rpmError Q` on the adversary's logged run, in the
-random-permutation model. -/
+adversary of at most `Q` queries, it has probability at most `β + LeanVM.rpmError Q` on the adversary's logged run,
+in the random-permutation model. -/
 theorem prEvent_detRun_le_of_simRun (P : PermutationTranscript → Prop) {β : ℝ≥0∞} {Q : ℕ} {α : Type}
     {A : OracleComp (Common.permutationOracleSpec KeccakState) α} (hA : A.IsTotalQueryBound Q)
     (h : Pr{let w ← simRun A ((Common.SimState.init pcsKit.iv, []), ∅)}[P (w.2.1.2.map pcsKit.entryOf)] ≤ β) :
-    Pr{let p ← (simulateQ loggedPermDet A).run ([], [])}[P p.2.2] ≤ β + rpmError Q := by
+    Pr{let p ← (simulateQ loggedPermDet A).run ([], [])}[P p.2.2] ≤ β + LeanVM.rpmError Q := by
   have hA' : ((simulateQ recordPerm A).run []).IsTotalQueryBound Q := by
     have h := isTotalQueryBound_recordPerm (fun a ↦ (pure a : OracleComp PermSpec α)) A [] Q
       (by simpa using hA)
@@ -620,9 +620,9 @@ theorem prEvent_detRun_le_of_simRun (P : PermutationTranscript → Prop) {β : �
 /-- The bound `Q · b / 2^k + Q² / 2^508` of `Rat`, read in `ℝ≥0∞`. -/
 theorem ofReal_freshBound (k Q b : ℕ) :
     ENNReal.ofReal ((((Q : ℚ) * b / 2 ^ k + (Q : ℚ) ^ 2 / 2 ^ 508 : ℚ)) : ℝ) =
-      Q * ((b : ℝ≥0∞) / 2 ^ k) + rpmError Q := by
+      Q * ((b : ℝ≥0∞) / 2 ^ k) + LeanVM.rpmError Q := by
   rw [Rpm.ofReal_ratCast_add (by positivity) (by positivity), Rpm.ofReal_ratCast_div_two_pow,
-    Rpm.ofReal_ratCast_div_two_pow, rpmError]
+    Rpm.ofReal_ratCast_div_two_pow, LeanVM.rpmError]
   have hm : ENNReal.ofReal (((Q : ℚ) * b : ℚ) : ℝ) = (Q : ℝ≥0∞) * b := by
     rw [← Nat.cast_mul, Rpm.ofReal_ratCast_natCast, Nat.cast_mul]
   have hp : ENNReal.ofReal (((Q : ℚ) ^ 2 : ℚ) : ℝ) = (Q : ℝ≥0∞) ^ 2 := by

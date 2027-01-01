@@ -9,7 +9,7 @@ public import PcsUse.Run
 `PcsUse.fresh_le` reads the hash answers a transcript holds (`answersOf`,
 `LeanPcs.pcsEvaluations`: the messages whose whole sponge path the transcript holds as a chain of
 fresh forward queries from the initial state). A hash computed inside the game over the model's `π`
-(`LeanPcs.pcsHashWith Security.Rpm.queryPermutation x`, so SHAKE256-320 and the chain's hash) puts its sponge run
+(`LeanPcs.pcsHashWith Rpm.queryPermutation x`, so SHAKE256-320 and the chain's hash) puts its sponge run
 in the transcript (`always_recorded_pcsHashWith`); the run is a chain of the replay, and its result
 the transcript's answer at `x` (`mem_pcsEvaluations_of_run`, `answersOf_of_run`), unless a fresh
 answer of `π` or `π⁻¹` repeats a capacity: the initial state's, an earlier edge's, or its query's
@@ -39,9 +39,9 @@ open scoped ENNReal
 
 namespace PcsUse
 
-open LeanPcs Spec.LeanPcs Spec.Keccak LeanPcs.Protocol.Rpm Spec.LeanIsa LeanPcs.Protocol
-  LeanPcs.Protocol.KeccakHash LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile
+open LeanPcs Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rpm LeanVM.Parameters LeanVM.Semantics
+  LeanVM.Arithmetization LeanPcs.Protocol LeanPcs.Field LeanPcs.Protocol.Compile
+  LeanVM.Protocol.Compile LeanVM.Protocol
 open Security.Frame (recorded)
 
 /-! ## Capacity freshness -/
@@ -718,12 +718,12 @@ theorem prEvent_simRun_capBad_le {α : Type}
       (fun x hx ↦ by simp at hx) (by simp))
 
 /-- **A deterministic adversary of at most `Q` queries makes a capacity-bad transcript with
-probability at most `Q · 2Q / 2^512 + rpmError Q`.** -/
+probability at most `Q · 2Q / 2^512 + LeanVM.rpmError Q`.** -/
 theorem prEvent_detRun_capBad_le {α : Type}
     {A : OracleComp (Common.permutationOracleSpec KeccakState) α} {Q : ℕ}
     (hA : A.IsTotalQueryBound Q) :
     Pr{let p ← (simulateQ loggedPermDet A).run ([], [])}[CapBad p.2.2] ≤
-      Q * (((2 * Q : ℕ) : ℝ≥0∞) / 2 ^ 512) + rpmError Q := by
+      Q * (((2 * Q : ℕ) : ℝ≥0∞) / 2 ^ 512) + LeanVM.rpmError Q := by
   have hA' : ((simulateQ recordPerm A).run []).IsTotalQueryBound Q := by
     have h := isTotalQueryBound_recordPerm (fun a ↦ (pure a : OracleComp PermSpec α)) A [] Q
       (by simpa using hA)
@@ -745,9 +745,9 @@ theorem prEvent_detRun_capBad_le {α : Type}
 /-- The bound `Q · 2Q / 2^512 + Q² / 2^508` of `Rat`, read in `ℝ≥0∞`. -/
 theorem ofReal_capBound (Q : ℕ) :
     ENNReal.ofReal ((((Q : ℚ) * ((2 * Q : ℕ) : ℚ) / 2 ^ 512 + (Q : ℚ) ^ 2 / 2 ^ 508 : ℚ)) : ℝ) =
-      Q * (((2 * Q : ℕ) : ℝ≥0∞) / 2 ^ 512) + rpmError Q := by
+      Q * (((2 * Q : ℕ) : ℝ≥0∞) / 2 ^ 512) + LeanVM.rpmError Q := by
   rw [Rpm.ofReal_ratCast_add (by positivity) (by positivity), Rpm.ofReal_ratCast_div_two_pow,
-    Rpm.ofReal_ratCast_div_two_pow, rpmError]
+    Rpm.ofReal_ratCast_div_two_pow, LeanVM.rpmError]
   have hm : ENNReal.ofReal (((Q : ℚ) * ((2 * Q : ℕ) : ℚ) : ℚ) : ℝ) =
       (Q : ℝ≥0∞) * ((2 * Q : ℕ) : ℝ≥0∞) := by
     rw [← Nat.cast_mul, Rpm.ofReal_ratCast_natCast, Nat.cast_mul]

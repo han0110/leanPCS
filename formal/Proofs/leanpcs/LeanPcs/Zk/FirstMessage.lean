@@ -3,10 +3,10 @@ module
 public import LeanPcs.Zk.AlgFacts
 public import LeanPcs.Zk.Invisible
 import LeanPcs.Protocol.EndToEnd.Complete.Gkr
-import LeanPcs.WhirProver.Mle
+import LeanVM.Prover.Mle
 import LeanPcs.WhirProver.WhirTables
 import LeanPcs.WhirProver.WeightTable
-import LeanPcs.ToMathlib.Finset
+import LeanVM.ToMathlib.Finset
 import Mathlib.Algebra.CharP.Two
 import Mathlib.Tactic.LinearCombination
 
@@ -32,9 +32,10 @@ open Spec.LeanPcs.Zk
 
 namespace LeanPcs.Zk
 
-open Spec.LeanPcs Security.LeanPcs Spec.Field LeanPcs.Protocol Spec.Verifier LeanPcs.Protocol.EndToEnd
-open LeanPcs.Protocol.Whir.Complete LeanPcs.Protocol.EndToEnd.Complete LeanPcs.ZkAlg
-open Spec.Prover (prodRound basisTableA stackTableA)
+open Spec.LeanPcs Security.LeanPcs LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol.Verifier LeanPcs.Protocol.EndToEnd
+  LeanVM.Protocol LeanVM.Protocol.EndToEnd
+open LeanPcs.Protocol.Whir.Complete LeanPcs.Protocol.EndToEnd.Complete LeanPcs.ZkAlg LeanVM.Protocol.Whir.Complete
+open LeanVM.Prover (prodRound basisTableA stackTableA)
 open Finset
 
 /-! ## The first round message is additive -/
@@ -53,16 +54,16 @@ theorem getD_two_prodRound (W g : Array E) (hs : W.size = g.size) (c : E)
     (h : ∀ X : E, dot (foldPairs X W.toList) (foldPairs X g.toList) = (X + X ^ 2) * c) :
     (prodRound (W, g)).getD 2 0 = c := by
   have hpoly : ∀ X : E, polyEval (prodRound (W, g)) X = (X + X ^ 2) * c := fun X ↦ by
-    rw [← h X, LeanPcs.WhirProver.polyEval_prodRound,
+    rw [← h X, LeanVM.Prover.polyEval_prodRound,
       dot_eq_sum _ _ (by rw [length_foldPairs, length_foldPairs, Array.length_toList,
         Array.length_toList, hs]), length_foldPairs, Array.length_toList]
     refine sum_congr rfl fun u hu ↦ ?_
     have hu' : u < W.size / 2 := mem_range.mp hu
     rw [getD_foldPairs X _ u (by rw [Array.length_toList]; omega),
       getD_foldPairs X _ u (by rw [Array.length_toList, ← hs]; omega)]
-    simp only [LeanPcs.WhirProver.getD_toList]
+    simp only [LeanVM.Prover.getD_toList]
     ring
-  obtain ⟨a, b, d, habc⟩ := List.length_eq_three.mp (LeanPcs.WhirProver.length_prodRound (W, g))
+  obtain ⟨a, b, d, habc⟩ := List.length_eq_three.mp (LeanVM.Prover.length_prodRound (W, g))
   rw [habc] at hpoly ⊢
   have h0 := hpoly 0
   have h1 := hpoly 1

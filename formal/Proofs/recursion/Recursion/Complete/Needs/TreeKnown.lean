@@ -21,11 +21,11 @@ attribute [local irreducible] LeanPcs.Protocol.Compile.instFintypeDigest instFin
 
 namespace Recursion.Complete
 
-open Spec Spec.Field LeanPcs.Protocol LeanPcs.Field
+open Spec LeanVM.Parameters LeanPcs.Protocol LeanPcs.Field LeanVM.Protocol
 open PcsUse (FreshBad BadSet answersOf stableBad chunk40)
 open Spec.LeanPcs (Digest320)
 open LeanPcs (PermutationTranscript)
-open Spec.Prover (Word)
+open LeanVM.Protocol.Compile (Word)
 
 /-- **A root named at byte `160`** of an earlier message (the `α`-message names `W`'s root there). -/
 def namedBad : BadSet := fun L _ d ↦ ∃ p ∈ L, chunk40 160 p.1 = Compile.Merkle.digestBytes d

@@ -1,19 +1,20 @@
 module
 
 public import LeanPcs.Protocol.ToArkLib.Whir.JohnsonCount
-public import LeanPcs.Protocol.Whir.NovelBasis
+import LeanPcs.Field
+public import LeanVM.Protocol.Whir.NovelBasis
 public import ArkLib.Data.CodingTheory.HiddenDerivative.Parameters.Johnson.FiniteBounds
 public import ArkLib.OracleReduction.OracleInterface
 public import CompPoly.Multilinear.Basic
 import VCVio.OracleComp.Constructions.SampleableType
-public import LeanPcs.Protocol.Whir.ColumnWeight
-public import LeanPcs.Protocol.EndToEnd.Claims
+public import LeanVM.Protocol.Whir.ColumnWeight
+public import LeanVM.Protocol.EndToEnd.Claims
 public import Spec.Verifier.Whir
 import Spec.Verifier.Transcript
-import LeanPcs.Protocol.Whir.SubspaceAt
-public import LeanPcs.Protocol.Whir.Sound.Sumcheck
+import LeanVM.Protocol.Whir.SubspaceAt
+public import LeanVM.Protocol.Whir.Sound.Sumcheck
 import Mathlib.Tactic
-import LeanPcs.ToMathlib.List
+import LeanVM.ToMathlib.List
 
 /-!
 # The code of a level and the verifier's weights
@@ -26,6 +27,7 @@ In order:
 -/
 
 namespace LeanPcs.Protocol.Whir.Sound
+open LeanVM.Protocol LeanVM.Protocol.Whir LeanVM.Protocol.Whir.Sound
 
 @[expose] public section
 
@@ -47,7 +49,8 @@ keeps a tuple's agreement set exactly outside few challenges
 
 section
 
-open Spec.Field Finset LeanPcs.Field
+open LeanVM.Parameters Finset LeanPcs.Field
+open LeanVM.Protocol.KeccakHash (digestHalves)
 
 /-- **The code of a level**: message variables `κ` after its folds, log inverse rate `R`, folds
 `ℓ`, threshold `A` of its rounds. -/
@@ -128,7 +131,8 @@ oracle's lanes are the first variables of the current level's message.
 
 section
 
-open Spec.Field Spec.Verifier LeanPcs.Field Finset CompPoly CMlPolynomialEval
+open LeanVM.Parameters LeanVM.Protocol.Verifier LeanPcs.Field Finset CompPoly CMlPolynomialEval
+open LeanVM.Protocol.KeccakHash (digestHalves)
 
 /-! ### Products of affine factors -/
 

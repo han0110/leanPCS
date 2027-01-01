@@ -23,10 +23,12 @@ of group `0` (no coordinate of the point is `1`).
 
 namespace Membership.Zk.W
 
-open LeanPcs Spec.LeanPcs Spec.Field LeanPcs.Protocol Spec.Verifier LeanPcs.Protocol.EndToEnd
+open LeanPcs Spec.LeanPcs LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol.Verifier LeanPcs.Protocol.EndToEnd
+  LeanVM.Protocol LeanVM.Protocol.EndToEnd
 open LeanPcs.Protocol.Whir LeanPcs.Protocol.Whir.Complete LeanPcs.Protocol.EndToEnd.Complete LeanPcs LeanPcs.Zk
+  LeanVM.Protocol.Whir LeanVM.Protocol.Whir.Complete
 open Spec.LeanPcs.Zk LeanPcs.ZkAlg
-open Spec.Prover (prodRound basisTableA stackTableA)
+open LeanVM.Prover (prodRound basisTableA stackTableA)
 
 variable {e : ℕ}
 

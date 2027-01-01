@@ -8,9 +8,9 @@
 
 module
 
-public import LeanPcs.Protocol.Whir.Complete.Tables
-public import LeanPcs.Protocol.EndToEnd.Candidates
-import LeanPcs.Protocol.Whir.SubspaceAt
+public import LeanVM.Protocol.Whir.Complete.Tables
+public import LeanVM.Protocol.EndToEnd.Candidates
+import LeanVM.Protocol.Whir.SubspaceAt
 public import LeanPcs.Protocol.Compile.Prog
 import Mathlib.Algebra.CharP.Two
 
@@ -20,14 +20,14 @@ import Mathlib.Algebra.CharP.Two
 A WHIR level commits an interleaved Reed-Solomon codeword: the message on `k + κ` variables is
 cut into `2^k` *lanes* along its first `k` variables, lane `j` being the message
 `x ↦ g[j + 2^k·⟨x⟩]` on the remaining `κ`, and each lane is encoded by `enc κ R`
-(`LeanPcs.Protocol.Whir.NovelBasis`). Leaf `p` of the word holds the `2^k` lanes' codeword
+(`LeanVM.Protocol.Whir.NovelBasis`). Leaf `p` of the word holds the `2^k` lanes' codeword
 entries at the domain point `x_p = K.ofBits p`, for `p < 2^(κ+R)`. A run reads no leaf off the
 domain; there the words hold zeros, as the executable prover's arrays read past their end, so
 that the two words are equal (`LeanPcs.WhirProver.Enc.stackWordFast_eq`).
 
 * `stackWord μ R q`: leanPCS's level-0 word, whose root is the commitment (`Spec.LeanPcs.verifyFoldsWith`
   reads it with leaves of `Shape.lanes = 64` words): the lanes are the stack's `64` blocks (`blockOf`,
-  `LeanPcs.Protocol.EndToEnd.Candidates`), every one committed, and a leaf holds their `K`-valued
+  `LeanVM.Protocol.EndToEnd.Candidates`), every one committed, and a leaf holds their `K`-valued
   codeword entries, lane `0` first. The stock verifier's root (`verify_execution` step 2,
   `commitStack`) has leaves of `lanes` words, the stack's committed lanes: this word at `lanes = 64`.
 * `levelWord κ k R g`: a deeper level's word, each `E` entry written as its three limbs, the layout
@@ -49,8 +49,11 @@ What the verifier computes from an honest opening:
 -/
 
 namespace LeanPcs.Protocol.Whir.Complete
+open LeanVM.Protocol LeanVM.Protocol.Whir LeanVM.Protocol.Whir.Complete
 
-open Spec.Field Spec.Verifier LeanPcs.Protocol.EndToEnd LeanPcs.Field LeanPcs.Protocol.Compile Spec.Prover Finset
+open LeanVM.Parameters LeanVM.Protocol.Verifier LeanPcs.Field LeanPcs.Protocol.Compile LeanVM.Protocol.EndToEnd
+  LeanVM.Prover Finset
+open LeanVM.Protocol.Compile (Word)
 
 @[expose] public section
 

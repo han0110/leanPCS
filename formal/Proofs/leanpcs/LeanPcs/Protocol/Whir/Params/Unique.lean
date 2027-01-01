@@ -28,6 +28,7 @@ challenges are at most `n`.
 -/
 
 namespace LeanPcs.Protocol.Whir.Params
+open LeanVM.Protocol LeanVM.Protocol.Whir
 
 open NNReal
 

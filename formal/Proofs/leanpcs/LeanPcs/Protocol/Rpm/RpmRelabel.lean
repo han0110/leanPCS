@@ -19,14 +19,16 @@ public import LeanPcs.Protocol.WithHash
 A uniformly random permutation of the lane states, read on bytes through `stateEquiv`, is a
 uniformly random permutation of the byte states: the lazily sampled permutation on lanes is the one
 on bytes with its edges read on lanes (`perm_eq_lanePerm`; `lazyPerm_relabel`,
-`LeanPcs.Common.Lanes`). With Keccak-256 over the permutation on lanes being `LeanPcs.Common`'s
+`Common.Lanes`). With Keccak-256 over the permutation on lanes being `Common`'s
 sponge over it (`keccak256With_rpm`), the two calls in the random-permutation model are the real
 world of the Keccak-256 kit (`keccakCalls_eq_real`).
 -/
 
 namespace LeanPcs.Protocol.Rpm
+open LeanVM.Protocol
 
-open Spec.Keccak LeanPcs.Protocol.Compile
+open LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Compile
+open LeanVM.Semantics (KeccakState)
 open OracleComp OracleSpec
 open scoped ENNReal
 
@@ -40,7 +42,7 @@ theorem perm_eq_lanePerm :
   simp only [lanePerm, Functor.map_map, ofRpm_toRpm, id_map']
 
 /-- **The calls in the random-permutation model are the kit's real world**: Keccak-256 over
-the lazily sampled permutation is `LeanPcs.Common`'s sponge over it (`keccak256With_rpm`). -/
+the lazily sampled permutation is `Common`'s sponge over it (`keccak256With_rpm`). -/
 theorem keccakCalls_eq_real : keccakCallsOverRandomPermutation = keccakKit.real := by
   funext t
   rcases t with m | x

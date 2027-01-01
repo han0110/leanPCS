@@ -24,7 +24,7 @@ the witness under it is the honest one (`wAt_eq`). Born inside the record, it be
 
 namespace Recursion.Complete
 
-open Spec Spec.Pi2 Spec.Field LeanPcs.Protocol LeanPcs.Field
+open Spec Spec.Pi2 LeanVM.Parameters LeanPcs.Protocol LeanPcs.Field LeanVM.Protocol
 open PcsUse (Evals BadSet FreshBad answersOf stableBad chunk40)
 open Spec.LeanPcs (Digest320)
 open LeanPcs (PermutationTranscript)

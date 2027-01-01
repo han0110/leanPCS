@@ -16,8 +16,10 @@ and the claim's port packs its 40 bytes into five big-endian words (`claimPort_l
 
 namespace Pi2.Circuit
 
-open LeanPcs Spec.Keccak Spec.Field LeanPcs.Protocol LeanPcs.Protocol.KeccakGkr
-  Spec.Pi2 Spec.Pi2.Compile Lay
+open LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanPcs.Protocol Spec.Pi2 LeanVM.Protocol
+  LeanVM.Protocol.KeccakGkr
+  Spec.Pi2.Compile Lay
+open LeanVM.Protocol.Verifier (gen)
 
 /-- SHAKE256-320's 40 bytes at Keccak-f[1600]. -/
 def shake320 (data : Spec.Bytes) : Spec.Bytes :=

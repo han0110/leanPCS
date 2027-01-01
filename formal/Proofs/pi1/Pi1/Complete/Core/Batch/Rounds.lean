@@ -24,7 +24,8 @@ On tables that are the folds of a sum of products `P` at the point so far (`Tabs
 
 namespace Pi1.Complete
 
-open Spec.Field Spec.Keccak Spec.LeanIsa Spec Spec.Pi1 Pi1.Rounds Finset Pi1.Sound.Code
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanVM.Semantics LeanVM.Arithmetization Spec Spec.Pi1 Pi1.Rounds
+  Finset Pi1.Sound.Code
 
 /-! ## The pair polynomial's sum over `V_2` -/
 

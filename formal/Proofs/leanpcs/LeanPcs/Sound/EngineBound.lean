@@ -23,9 +23,10 @@ open scoped ENNReal
 
 namespace LeanPcs
 
-open Spec.LeanPcs LeanPcs.Protocol
+open Spec.LeanPcs LeanPcs.Protocol LeanVM.Protocol
 open LeanPcs.Protocol.Rpm
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile LeanPcs.Protocol.Compile.Rom LeanPcs.Protocol.Rom
+open LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanPcs.Protocol.Compile.Rom LeanPcs.Protocol.Rom
+  LeanVM.Protocol.Rom
 
 /-- The cost of a query in the round-by-round analysis is below one. -/
 theorem pcsEps_lt_one : pcsEps < 1 :=

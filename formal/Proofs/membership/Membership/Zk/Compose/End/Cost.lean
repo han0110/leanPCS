@@ -31,13 +31,16 @@ open Security
 
 namespace Membership.Zk.Compose
 
-open OracleComp OracleSpec LeanPcs Spec.LeanPcs Security.LeanPcs Spec.Keccak Spec.Field Spec.LeanIsa LeanPcs.Protocol
-  LeanPcs.Protocol.KeccakHash
-open LeanPcs.Protocol.Compile Spec.Prover Spec.Verifier
-open LeanPcs LeanPcs.Zk.Masked Spec.Membership
+open OracleComp OracleSpec Spec.LeanPcs Security.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanVM.Semantics
+  LeanVM.Arithmetization LeanPcs.Protocol LeanVM.Protocol
+open _root_.LeanPcs hiding Statement ladder
+open LeanPcs.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier
+open LeanVM.Protocol.Compile (Word)
+open LeanPcs.Zk.Masked Spec.Membership
+open _root_.LeanPcs hiding Statement ladder
 open LeanPcs.Zk (History LazyCommitted LazyDriver Pick chain cost_bind_of_support)
 open LeanPcs.Zk.Calls (HashCost Costs PCost blocks cost_bind cost_pure)
-open Spec.Prover (Script grindTries)
+open LeanVM.Prover (grindTries)
 open LeanPcs.Protocol (findNonceBelow)
 open Membership.Zk.W (wZkLayout)
 open Membership.Zk.T (tZkLayout)
@@ -333,7 +336,7 @@ theorem indexOpenE_cost (index : Option (Prover.Committed indexShapeD)) (r : Opt
   · exact cost_pure _ _
 
 /-- **The first phase** costs at most the index's commitment, and leaves `index`, the columns. -/
-theorem prefixE_bind_cost {β : Type} (witness : Witness)
+theorem prefixE_bind_cost {β : Type} (witness : Spec.Membership.Witness)
     (f : Option (Prover.Committed indexShapeD) × Columns → OracleComp ESpec β) (E : Nat)
     (hf : ∀ x, Common.QueryCostAtMost (f x) envCost E) :
     Common.QueryCostAtMost (prefixE witness >>= f) envCost (indexCommitCalls + E) := by
@@ -674,7 +677,7 @@ theorem lazyProveE_cost' {n : Nat} (pick : Pick n) (logInvRate : Nat) (hv : wZkL
     refine cost_bind (a := 8) ((LeanPcs.Zk.Calls.claimSeedWith_cost hashCost_envOps _ _ _).mono
       (LeanPcs.Zk.Calls.claimSeed_le hv.zk.1)) (fun _ ↦ ?_) le_rfl
     refine cost_bind (interpE_cost _ _ _ _ (Or.inr ?_)) (fun r ↦ ?_) le_rfl
-    · exact LeanPcs.Zk.Calls.pCost_stopInK _ 0 Spec.Verifier.Whir.initialFold _
+    · exact LeanPcs.Zk.Calls.pCost_stopInK _ 0 LeanVM.Parameters.Whir.initialFold _
         (LeanPcs.Zk.Masked.Calls.verifyWhir_cost' (c := lazyCostsE)
         (fun _ _ h ↦ Nat.mul_le_mul_left 2 h) (first :: rest) _ _ _
         (LeanPcs.Zk.Masked.Calls.fits_costs hf hn le_rfl le_rfl))

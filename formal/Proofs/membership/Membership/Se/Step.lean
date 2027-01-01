@@ -10,11 +10,11 @@ public import PcsUse.Couple
 Membership's simulator answers a call of `π` or `π⁻¹` by the indifferentiability simulator over the two lazily
 sampled random oracles (`memSimulator`). Its answer is drawn as the simulator's step draws it (`drawW`: an edge's
 answer, the random oracle `H`'s digest completed by fresh bits, `F`'s answer, or a fresh state), and its new state is
-a function of the answer (`stepW`: the simulator's bookkeeping `LeanPcs.Common.replayStep`, and the answer cached):
+a function of the answer (`stepW`: the simulator's bookkeeping `Common.replayStep`, and the answer cached):
 
 * **`run_askL_perm`**, **`answer_eq`**: a call is `drawW`, then `stepW`;
 * **`drawW_congr`**: two states draw alike when their lookups for the call agree (`Agree`);
-* **`fInv_stepW`**: `F` stays queried at inputs with an edge only (`LeanPcs.Common.FDom`).
+* **`fInv_stepW`**: `F` stays queried at inputs with an edge only (`Common.FDom`).
 -/
 
 @[expose] public section

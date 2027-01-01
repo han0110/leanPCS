@@ -18,10 +18,11 @@ open Security
 
 namespace LeanPcs
 
-open Spec.LeanPcs Spec.Keccak LeanPcs.Protocol LeanPcs.Common
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile LeanPcs.Protocol.Compile.Rom LeanPcs.Protocol.Rpm
+open Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanPcs.Protocol Common LeanVM.Protocol
+open LeanVM.Semantics (KeccakState)
+open LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanPcs.Protocol.Compile.Rom LeanPcs.Protocol.Rpm
 open OracleComp OracleSpec
-open LeanPcs.Common (lazyRandomPermutationOracles)
+open Common (lazyRandomPermutationOracles)
 
 /-- **The statement's verifier is the verifier with SHAKE256-320 over the permutation.** -/
 theorem verifyWith_eq_withHash {m : Type → Type} [Monad m] [LawfulMonad m]
@@ -32,11 +33,12 @@ theorem verifyWith_eq_withHash {m : Type → Type} [Monad m] [LawfulMonad m]
   have hF : verifyFoldsWith π shape commitment claim proof =
       verifyFoldsWithHash (shake256_320With π) π shape commitment claim proof := by
     unfold verifyFoldsWith verifyFoldsWithHash
-    generalize ladder shape.n shape.logInvRate = L
+    generalize Spec.LeanPcs.ladder shape.n shape.logInvRate = L
     rcases L with _ | _ | ⟨first, tail⟩
     · rfl
     · rfl
-    · simp only [claimSeedWith, claimSeedWithHash, run_eq π _ _ ([] : List Ev), bind_map_left]
+    · simp only [Spec.LeanPcs.claimSeedWith, claimSeedWithHash, ← run_eq π _ _ _ _ {} ([] : List Ev),
+        bind_map_left]
       refine bind_congr fun _ ↦ bind_congr fun a ↦ ?_
       rcases a with _ | ⟨f, s⟩ <;> rfl
   rw [Spec.LeanPcs.verifyWith, verifyWithHash, hF]

@@ -28,9 +28,11 @@ open PcsUse.Honest
 attribute [local irreducible] Spec.Membership.deployedIndex Spec.Membership.membership
   Spec.Membership.membershipBuilder
 
-open LeanPcs Spec.Keccak
+open LeanVM.Protocol.KeccakHash Security.LeanPcs
+open _root_.LeanPcs hiding Statement elementBytes
+open LeanVM.Semantics (KeccakState)
 open Spec.LeanPcs hiding verifyWith elementBytes
-open Spec.Field Spec.LeanIsa LeanPcs.Protocol Spec Spec.Membership
+open LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol Spec Spec.Membership LeanVM.Protocol
 open PcsUse (Always)
 open Security.Frame (recorded)
 open LeanPcs (PermutationTranscript)

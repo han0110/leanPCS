@@ -6,9 +6,9 @@ public import LeanPcs.Protocol.EndToEnd.Front.StackAt
 public import LeanPcs.Protocol.Compile.Prog
 import LeanPcs.Protocol.Compile.Rom.Encoding
 import LeanPcs.Protocol.EndToEnd.Complete.TableMath
-import LeanPcs.Protocol.Whir.Complete.Tables
+import LeanVM.Protocol.Whir.Complete.Tables
 import LeanPcs.Protocol.Rpm.Lanes
-import LeanPcs.Protocol.KeccakHash
+import LeanVM.Protocol.KeccakHash
 
 /-!
 # A claim on a stack, and the bytes of a claim
@@ -23,9 +23,13 @@ import LeanPcs.Protocol.KeccakHash
 
 namespace LeanPcs
 
-open Spec.LeanPcs Spec.Keccak Spec.Field LeanPcs.Protocol Spec.Verifier LeanPcs.Protocol.KeccakHash
-  LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile LeanPcs.Protocol.EndToEnd
+open Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol.Verifier LeanVM.Protocol
+ 
+open LeanVM (decEqFinFunction bitLength log2Ceil)
+open LeanVM.Semantics (KeccakState keccakF1600)
+open LeanVM.Protocol (Digest256)
+open LeanPcs.Field LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanPcs.Protocol.EndToEnd
+  LeanVM.Protocol.EndToEnd
 open LeanPcs.Protocol.EndToEnd.Front (stackAt)
 
 variable {μ : ℕ}
@@ -50,9 +54,12 @@ namespace Spec.LeanPcs
 @[expose] public section
 
 open _root_.LeanPcs
-open Spec.Keccak Spec.Field LeanPcs.Protocol Spec.Verifier LeanPcs.Protocol.KeccakHash
-  LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile LeanPcs.Protocol.EndToEnd
+open LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol.Verifier LeanVM.Protocol
+open LeanVM (decEqFinFunction bitLength log2Ceil)
+open LeanVM.Semantics (KeccakState keccakF1600)
+open LeanVM.Protocol (Digest256)
+open LeanPcs.Field LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanPcs.Protocol.EndToEnd
+  LeanVM.Protocol.EndToEnd
 open LeanPcs.Protocol.EndToEnd.Front (stackAt)
 
 /-- **A stack claim at `eq(point, ·)` is the claim on the stack's words.** -/
@@ -68,9 +75,12 @@ end Spec.LeanPcs
 @[expose] public section
 namespace LeanPcs
 
-open Spec.LeanPcs Spec.Keccak Spec.Field LeanPcs.Protocol Spec.Verifier LeanPcs.Protocol.KeccakHash
-  LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile
+open Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol.Verifier LeanVM.Protocol
+ 
+open LeanVM (decEqFinFunction bitLength log2Ceil)
+open LeanVM.Semantics (KeccakState keccakF1600)
+open LeanVM.Protocol (Digest256)
+open LeanPcs.Field LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile
 
 /-! ## The bytes of a claim -/
 

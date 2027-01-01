@@ -25,9 +25,10 @@ In `Id`, `grindRun` on the roots of `runFromLog` says whether `runFromLog` made 
 
 namespace LeanPcs.Complete
 
-open Spec.LeanPcs Spec.Keccak Spec.Field LeanPcs.Protocol
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover
-open Spec.Prover (Script grindTries)
+open Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol
+open LeanVM.Semantics (KeccakState)
+open LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover
+open LeanVM.Prover (Script grindTries)
 open LeanPcs.Protocol (findNonceBelow)
 
 /-- **What the honest opening hashes**: the digest of the claim's bytes and the roots of the trees
@@ -82,7 +83,7 @@ def seedOf (digest : Digest320) : M KeccakState :=
 /-- `Prover.prove` with what it hashes. -/
 def proveLog {shape : Shape} (committed : Prover.Committed shape) (point : Vector E shape.n)
     (fuel : Nat) : M (Option Proof × Hints) :=
-  match ladder shape.n shape.logInvRate with
+  match Spec.LeanPcs.ladder shape.n shape.logInvRate with
   | none => pure (none, ⟨default, []⟩)
   | some levels => do
     let claim := committed.claimAt point
@@ -167,10 +168,10 @@ theorem fst_proveLog {shape : Shape} (committed : Prover.Committed shape)
     (point : Vector E shape.n) :
     Prod.fst <$> proveLog π committed point grindTries = Prover.prove π committed point := by
   unfold proveLog Prover.prove
-  cases ladder shape.n shape.logInvRate with
+  cases Spec.LeanPcs.ladder shape.n shape.logInvRate with
   | none => simp
   | some levels =>
-    simp only [claimSeedWith, seedOf, ← fst_runFromLog, map_bind, bind_assoc, bind_pure_comp,
+    simp only [Spec.LeanPcs.claimSeedWith, seedOf, ← fst_runFromLog, map_bind, bind_assoc, bind_pure_comp,
       Functor.map_map]
 
 end Fst

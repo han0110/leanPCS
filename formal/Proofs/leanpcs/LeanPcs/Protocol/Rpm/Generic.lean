@@ -12,7 +12,7 @@ public import LeanPcs.Protocol.Rpm.CostBase
 public import LeanPcs.Protocol.Rpm.Discipline
 public import LeanPcs.Protocol.Rpm.Game
 public import LeanPcs.Protocol.Rpm.KitTransfer
-public import LeanPcs.Protocol.Errors
+public import LeanVM.Protocol.Errors
 public import LeanPcs.Protocol.ToVCVio.Rom.Potential
 public import LeanPcs.Protocol.WithHash
 public import LeanPcs.Protocol.Rpm.RomRelabel
@@ -30,14 +30,15 @@ an adversary `A` against the lazily sampled permutation (its queries recorded), 
 and Keccak-f[1600] the permutation. If `V` follows the duplex discipline (`DuplexVm`) and makes at
 most `QV` permutation calls, then for every event `E` there is an adversary `A'` against the two
 independent random oracles, of as many queries as `A`, whose experiment (`romStep`) has `E` with
-probability at least that of `detRun A V` less `rpmError (Q + QV)` (`detRun_le_rom`). It is the
+probability at least that of `detRun A V` less `LeanVM.rpmError (Q + QV)` (`detRun_le_rom`). It is the
 transfer for any sponge hash over Keccak-f[1600] (`SpongeKit.detRun_le_rom`, `Rpm/KitTransfer.lean`)
 at Keccak-256 (`keccakKit`).
 -/
 
 namespace LeanPcs.Protocol.Rpm
+open LeanVM.Protocol
 
-open Spec.Field Spec.Keccak Spec.LeanIsa LeanPcs.Protocol.Compile
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol.Compile
 open OracleComp OracleSpec
 open scoped ENNReal
 
@@ -63,14 +64,14 @@ noncomputable def romStep (V : α → OracleComp KeccakCalls β) (p : α × Kecc
 `A` of at most `Q` queries to `π` and `π⁻¹`, and a computation `V` that follows the duplex
 discipline with at most `QV` permutation calls, every event of `detRun A V` has probability at
 most that of the random-oracle experiment of some adversary `A'` of at most `Q` queries to the two
-random oracles, plus `rpmError (Q + QV)`. -/
+random oracles, plus `LeanVM.rpmError (Q + QV)`. -/
 theorem detRun_le_rom (A : OracleComp (Common.permutationOracleSpec KeccakState) α) (V : α → OracleComp KeccakCalls β)
     (hV : ∀ a, DuplexVm (V a) []) {Q QV : ℕ} (hA : A.IsTotalQueryBound Q)
     (hVw : ∀ a, Common.QueryCostAtMost (V a) hashBlocks QV) (E : α × β → Prop) :
     ∃ A' : OracleComp KeccakCalls α, A'.IsTotalQueryBound Q ∧
       Pr{let z ← detRun A V}[E z] ≤
         Pr{let z ← (simulateQ KeccakCalls.randomOracle A').run ∅ >>= romStep V}[E z] +
-          rpmError (Q + QV) := by
+          LeanVM.rpmError (Q + QV) := by
   rw [hashBlocks_eq] at hVw
   rw [detRun_eq]
   exact keccakKit.detRun_le_rom keccakKit_laws A V hV hA hVw E
@@ -78,8 +79,8 @@ theorem detRun_le_rom (A : OracleComp (Common.permutationOracleSpec KeccakState)
 /-- The random-oracle experiment of `romStep` is `romExperiment`'s, without the final cache. -/
 theorem romStep_eq (A : OracleComp KeccakCalls α) (V : α → OracleComp KeccakCalls Bool) :
     (simulateQ KeccakCalls.randomOracle A).run ∅ >>= romStep V =
-      (fun w ↦ w.1) <$> LeanPcs.Protocol.Rom.romExperiment A V := by
-  rw [LeanPcs.Protocol.Rom.romExperiment_eq, map_bind]
+      (fun w ↦ w.1) <$> LeanVM.Protocol.Rom.romExperiment A V := by
+  rw [LeanVM.Protocol.Rom.romExperiment_eq, map_bind]
   refine bind_congr fun p ↦ ?_
   simp only [romStep, Functor.map_map]
 

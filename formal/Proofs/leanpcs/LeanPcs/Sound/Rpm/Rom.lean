@@ -21,7 +21,7 @@ commitment.
   transcript (`pcsEvaluations`) are the hash answers of the log's first `k` entries
   (`Rom.lookL (ℓ.take k)`).
 
-`detRun_le_commitExperiment` concludes, at the cost `rpmError (Q + QV)` of the transfer, for a
+`detRun_le_commitExperiment` concludes, at the cost `LeanVM.rpmError (Q + QV)` of the transfer, for a
 verifier `W` over leanPCS's calls (`PcsVerifier`). The two phases together make at most the
 adversary's `Q` queries.
 -/
@@ -33,9 +33,9 @@ open scoped ENNReal
 
 namespace LeanPcs
 
-open Spec.LeanPcs LeanPcs.Protocol.Rpm Spec.Field Spec.LeanIsa LeanPcs.Protocol
-  LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile
+open Spec.LeanPcs LeanPcs.Protocol.Rpm LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol
+  LeanVM.Protocol
+  LeanPcs.Field LeanPcs.Protocol.Compile LeanVM.Protocol.Compile
 
 variable {QV : Nat} (W : PcsVerifier QV)
 
@@ -269,7 +269,7 @@ random-oracle model**: every event of `pcsDetRun (twoPhase logInvRate A) W.V` ha
 probability of the same event, together with `CommitPrefix`, in the commit experiment of a
 deterministic commit phase `A₁` of at most `Q` queries with its opening, so of at most `Q` queries
 itself, its openings of at most `Q` queries each (`RomCommit.bound`), plus
-`rpmError (Q + QV)`. -/
+`LeanVM.rpmError (Q + QV)`. -/
 theorem detRun_le_commitExperiment (logInvRate : Nat) {A : ExtractionAdversaryDet} {Q : Nat}
     (hA : A.CallsAtMost Q) (E : ExtractionInput × Bool → Prop) :
     ∃ A₁ : OracleComp PcsCalls (RomCommit Q),
@@ -277,7 +277,7 @@ theorem detRun_le_commitExperiment (logInvRate : Nat) {A : ExtractionAdversaryDe
       Pr{let z ← pcsDetRun (twoPhase logInvRate A) W.V}[E z] ≤
         Pr{let z ← commitExperiment A₁ (romOpening logInvRate) W.V}[
           E (z.1.2.1, z.1.2.2) ∧ CommitPrefix z.1.1 z.2.1 z.2.2] +
-          rpmError (Q + QV) := by
+          LeanVM.rpmError (Q + QV) := by
   obtain ⟨A₁, hA₁, hle⟩ := exists_det_twoPhaseRom (romVerify W logInvRate)
     (fun y ↦ E y.1 ∧ lookupEval (pcsEvaluations y.1.1.commitTranscript) =
       fun m ↦ y.2 (.inl m)) Q (romCommitPhase A) Q le_rfl (romPhases_cost logInvRate hA) ∅

@@ -25,8 +25,9 @@ fresh answer (`simInv_kept_proved`), a call at a time.
 
 namespace LeanPcs.Zk
 
-open Spec.Keccak LeanPcs.Protocol.Rpm Spec.Field Spec.LeanIsa LeanPcs.Protocol LeanPcs.Protocol.KeccakHash LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Verifier
+open LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rpm LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization
+  LeanPcs.Protocol LeanPcs.Field LeanPcs.Protocol.Compile LeanVM.Protocol.Compile
+  LeanVM.Protocol.Verifier LeanVM.Protocol
 open OracleComp OracleSpec
 open scoped ENNReal
 

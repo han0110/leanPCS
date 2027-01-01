@@ -48,9 +48,12 @@ namespace LeanPcs.Zk.Masked
 
 variable {L : ZkLayout}
 
-open Spec.Keccak Spec.Field Spec.LeanIsa LeanPcs.Protocol LeanPcs.Protocol.KeccakHash LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier LeanPcs.Protocol.Rpm
-open Spec.Prover (prodRound grindTries)
+open LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol
+  LeanVM.Protocol
+  LeanPcs.Field LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Protocol.Verifier
+  LeanPcs.Protocol.Rpm
+open LeanVM.Prover hiding Tree Tree.root Tree.openingBytes levelsM buildTreeM runFrom
+open LeanVM.Prover (grindTries)
 open Spec.LeanPcs.Prover LeanPcs.Prover
 open OracleComp OracleSpec
 open scoped ENNReal
@@ -77,7 +80,7 @@ budget, a move at a time (`driveLazy_send`, `driveLazy_sample`, `driveLazy_grind
   lanes, or the answer is not rooted and an older rooted state has its capacity
   (`prEvent_cap_eq`); where the answer is rooted, it is the first rooted state of its capacity,
   and an input that keeps its last rate lane pads no message, the last byte of the block being
-  zero (`LeanPcs.Common.tagPadBytes`), so `simKey` is `F`'s (`simKey_of_unpad_none`).
+  zero (`Common.tagPadBytes`), so `simKey` is `F`'s (`simKey_of_unpad_none`).
 * Calls of `H` and programmed points keep `FreshF`. A scalar absorbed with none waiting turns
   `FreshAll` into `FreshStartAt` at it, and later scalars keep it.
 * A challenge: `challengeOf` of a uniform state is uniform on `E` (`Rom.sum_challengeOf_div`),
@@ -95,7 +98,7 @@ def DriverLeIdeal : Prop :=
     (s : RomSim) (cch : RomCache) (Ev : History → Prop),
     Agree d d' → d.failed = false → d.sponge.pending.length ≤ rateScalars →
     Sized3 N s cch → SpFresh s cch d.sponge →
-    (d.stopped = true ∨ LeanPcs.Protocol.EndToEnd.Sound.Moves (· ≤ Spec.Verifier.Whir.queryGrindingBits) True
+    (d.stopped = true ∨ LeanPcs.Protocol.EndToEnd.Sound.Moves (· ≤ LeanVM.Parameters.Whir.queryGrindingBits) True
       (fun _ ↦ True) (fun _ ↦ False) d.program) →
     DriverOk b d →
     Pr{let w ← runS ((c.interp (driveLazy lazyOps grindTries fun _ ↦ (0, []))).run d) s cch}[

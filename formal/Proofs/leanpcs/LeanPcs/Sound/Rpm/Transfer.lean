@@ -9,7 +9,7 @@ import VCVio.EvalDist.Monad.Basic
 The transfer for `pcsDetRun (twoPhase logInvRate A) W.V` and a verifier `W` over leanPCS's calls
 (`PcsVerifier`): the verifier follows the duplex discipline and makes at most `QV` permutation
 calls, and `twoPhase` makes at most the adversary's `Q` queries
-(`callsAtMost_isTotalQueryBound`), so every event costs at most `rpmError (Q + QV)`.
+(`callsAtMost_isTotalQueryBound`), so every event costs at most `LeanVM.rpmError (Q + QV)`.
 
 `detRun_le_romCommit` keeps where the commit phase ends: the random-oracle game of the transfer,
 before any derandomization, is the commit phase run with the indifferentiability simulator against
@@ -26,7 +26,8 @@ open scoped ENNReal
 
 namespace LeanPcs
 
-open LeanPcs.Protocol.Rpm Spec.Field Spec.LeanIsa LeanPcs.Protocol LeanPcs.Field
+open LeanPcs.Protocol.Rpm LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol LeanPcs.Field
+  LeanVM.Protocol
 
 /-- The indifferentiability simulator's bookkeeping, on states with a digest part of 40 bytes. -/
 abbrev PcsSim := Common.SimState Common.DigestBytes320 Common.KRest320 Common.KCap
@@ -99,12 +100,12 @@ theorem romGame_twoPhase (logInvRate : Nat) (A : ExtractionAdversaryDet) :
 
 /-- **The transfer with the commit phase kept**: every event of
 `pcsDetRun (twoPhase logInvRate A) W.V` has at most the probability of the random-oracle game run
-as its commit phase (`commitRom`), then the rest (`openRom`), plus `rpmError (Q + QV)`. -/
+as its commit phase (`commitRom`), then the rest (`openRom`), plus `LeanVM.rpmError (Q + QV)`. -/
 theorem detRun_le_romCommit (logInvRate : Nat) {A : ExtractionAdversaryDet} {Q : Nat}
     (hA : A.CallsAtMost Q) (E : ExtractionInput × Bool → Prop) :
     Pr{let z ← pcsDetRun (twoPhase logInvRate A) W.V}[E z] ≤
       Pr{let z ← commitRom A >>= fun y ↦ openRom W logInvRate y.1.1 y.1.2 y.2}[E z] +
-        rpmError (Q + QV) := by
+        LeanVM.rpmError (Q + QV) := by
   rw [pcsDetRun_eq, ← romGame_twoPhase]
   exact pcsKit.detRun_le_romGame pcsKit_laws _ _ W.duplex
     (callsAtMost_isTotalQueryBound logInvRate hA) W.cost E

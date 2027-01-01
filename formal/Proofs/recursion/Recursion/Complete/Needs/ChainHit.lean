@@ -25,7 +25,7 @@ inside it, it begins a leaf of π1's setup commitment (a chain message is no oth
 
 namespace Recursion.Complete
 
-open Spec Spec.Pi2 LeanPcs.Protocol LeanPcs.Field
+open Spec Spec.Pi2 LeanPcs.Protocol LeanPcs.Field LeanVM.Parameters LeanVM.Protocol
 open PcsUse (Evals BadSet FreshBad answersOf)
 open Spec.LeanPcs (Digest320)
 open LeanPcs (PermutationTranscript)

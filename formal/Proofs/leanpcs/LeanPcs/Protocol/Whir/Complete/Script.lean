@@ -35,9 +35,11 @@ them, carrying whatever state it needs in ordinary bindings.
 Nothing here is specific to WHIR: the module is generic over verifier programs.
 -/
 
-namespace Spec.Prover.Script
+namespace LeanVM.Prover.Script
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 
 @[expose] public section
 
@@ -77,11 +79,14 @@ theorem bind_assoc {γ : Type} (p : Script α) (f : α → Script β) (g : β �
 
 end
 
-end Spec.Prover.Script
+end LeanVM.Prover.Script
 
 namespace LeanPcs.Protocol.Whir.Complete
+open LeanVM.Protocol
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 
 @[expose] public section
 

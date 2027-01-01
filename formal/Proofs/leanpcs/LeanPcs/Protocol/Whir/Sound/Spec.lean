@@ -1,23 +1,23 @@
 module
 
-public import LeanPcs.Protocol.EndToEnd.Candidates
-public import LeanPcs.Protocol.Whir.Sound.Candidates
+public import LeanVM.Protocol.EndToEnd.Candidates
+public import LeanVM.Protocol.Whir.Sound.Candidates
 public import LeanPcs.Protocol.Whir.Sound.Queries
-import LeanPcs.Protocol.ToArkLib.Whir.Interleaved
+import LeanVM.Protocol.ToArkLib.Whir.Interleaved
 import LeanPcs.Protocol.Whir.Sound.Prob
-import LeanPcs.Protocol.ToArkLib.Whir.Counting
-import LeanPcs.Protocol.Field
+import LeanVM.Protocol.ToArkLib.Whir.Counting
+import LeanVM.Protocol.Field
 public import LeanPcs.Protocol.Whir.Sound.FoldRound
 public import LeanPcs.Protocol.Whir.Sound.Weights
 public import LeanPcs.Protocol.Whir.Sound.Tuple
-import LeanPcs.ToMathlib.List
+import LeanVM.ToMathlib.List
 public import LeanPcs.Protocol.Compile.SpecRules.Leaves
-import LeanPcs.Protocol.Whir.NovelCode
+import LeanVM.Protocol.Whir.NovelCode
 public import LeanPcs.Protocol.Whir.Sound.Novel
-public import LeanPcs.Protocol.Whir.Sound.Lanes
-public import LeanPcs.Protocol.Whir.NovelBasis
+public import LeanVM.Protocol.Whir.Sound.Lanes
+public import LeanVM.Protocol.Whir.NovelBasis
 public import Spec.Verifier.Lib
-import LeanPcs.Protocol.Whir.SubspaceAt
+import LeanVM.Protocol.Whir.SubspaceAt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.Basify
 import Mathlib.Tactic.Monotonicity.Lemmas
@@ -46,6 +46,7 @@ opening's parts, in the order the verifier runs:
 -/
 
 namespace LeanPcs.Protocol.Whir.Sound
+open LeanVM.Protocol LeanVM.Protocol.Whir LeanVM.Protocol.Whir.Sound
 
 @[expose] public section
 
@@ -61,13 +62,15 @@ leaf `v` (the program's `row.map ofK`), `laneWord μ R W`.
 `exists_map_of_isInK` for polynomials, so a level-0 list member at a threshold above its degree is
 (the starting relation below reads a candidate off it).
 
-The candidates are `LeanPcs.Protocol.EndToEnd.Candidates`: the stack's block `u` (cells
+The candidates are `LeanVM.Protocol.EndToEnd.Candidates`: the stack's block `u` (cells
 `x + 2^(μ−6)·u`) is the message of lane `u`, `f(u, x) = q(x, u)` of Annex B "Optimizations".
 -/
 
 section
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover LeanPcs.Field LeanPcs.Protocol.EndToEnd
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanPcs.Field
+  LeanVM.Protocol.EndToEnd
+open LeanVM.Protocol.KeccakHash (digestHalves)
 
 /-! ### The level-0 word and code -/
 
@@ -153,8 +156,9 @@ The calculus bounds a move-free fragment jointly (`Spec.ofNoMove`). Here:
 
 section
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier
-  Spec.Verifier.Compile.VerifierProgram Finset LeanPcs.Field
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Compile.VerifierProgram Finset LeanPcs.Field LeanVM.Parameters
 
 variable {α β : Type}
 
@@ -270,7 +274,7 @@ end
 /-!
 ## The running state of `verify_whir`
 
-`Spec.Verifier.WhirState` (`verify_whir`'s locals, `crates/verifier/src/whir.rs`)
+`LeanVM.Protocol.Verifier.WhirState` (`verify_whir`'s locals, `crates/verifier/src/whir.rs`)
 holds the running claim, every fold round's `α`, and the glued claims, whose weights are only
 evaluated at the terminal point. Read as a weighted claim:
 
@@ -293,7 +297,9 @@ evaluated at the terminal point. Read as a weighted claim:
 
 section
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier LeanPcs.Field Finset
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier
+  LeanPcs.Field Finset
+open LeanVM.Protocol.KeccakHash (digestHalves)
 
 /-! ### The running weight -/
 
@@ -509,8 +515,9 @@ predicate is kept by every move but a commitment, where the new word is appended
 
 section
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier
-  Spec.Verifier.Compile.VerifierProgram LeanPcs.Field
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Compile.VerifierProgram LeanPcs.Field LeanVM.Parameters
 
 /-! ### Commitments of histories -/
 
@@ -577,7 +584,7 @@ end
 ## The fold rounds
 
 A level's fold rounds are the plain sumcheck `sumcheck s.claim 3 (List.replicate ℓ none)`
-(`Spec.Verifier.whirLevels`, `crates/verifier/src/whir.rs`): each round reads its
+(`LeanVM.Protocol.Verifier.whirLevels`, `crates/verifier/src/whir.rs`): each round reads its
 quadratic (`sumcheckRoundPoly 3 σ none`) and draws `α`, the claim the quadratic at `α`, and the
 `α`s are appended to the state's.
 
@@ -594,8 +601,10 @@ quadratic (`sumcheckRoundPoly 3 σ none`) and draws `α`, the claim the quadrati
 
 section
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier LeanPcs.Field
-  Spec.Verifier.Compile.VerifierProgram Finset
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier
+  LeanPcs.Field
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Compile.VerifierProgram Finset
 
 /-! ### The predicate through the rounds -/
 
@@ -708,8 +717,10 @@ For a level `i` with code `P` and the next level's code `P'` (`P.κ = P'.ℓ + P
 
 section
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier LeanPcs.Field
-  Spec.Verifier.Compile.VerifierProgram Finset Polynomial
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier
+  LeanPcs.Field
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Compile.VerifierProgram Finset Polynomial
 
 /-- Commitment `i` has the level's shape. -/
 def ShapeOK (i : ℕ) (P : LevelCode) (cs : List (ℕ × ℕ × Word)) : Prop :=
@@ -902,19 +913,21 @@ invariant after all its rounds, the groups escape within `εmax` after their gri
 
 section
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier LeanPcs.Field
-  Spec.Verifier.Compile.VerifierProgram Finset
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier
+  LeanPcs.Field
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Compile.VerifierProgram Finset
 
 /-! ### The program -/
 
 /-- The rest of a level with a next one, after its fold rounds `alphas` (in the state `s`), its
 continuation `k` given the next level's state. -/
-def midTailC {α : Type} (logN : ℕ) (index : ℕ) (level next : Spec.Verifier.Whir.Level)
+def midTailC {α : Type} (logN : ℕ) (index : ℕ) (level next : LeanVM.Parameters.Whir.Level)
     (k : WhirState → VerifierProgram α) (s : WhirState) (alphas : List E) : VerifierProgram α :=
   readCommitment (levelHeight (logN - s.alphas.length) next) (3 * 2 ^ next.fold) >>= fun _ ↦
   sampleChallenges (logN - s.alphas.length) >>= fun z ↦
   readScalar >>= fun y ↦
-  grindProofOfWork Spec.Verifier.Whir.queryGrindingBits >>= fun _ ↦
+  grindProofOfWork LeanVM.Parameters.Whir.queryGrindingBits >>= fun _ ↦
   sampleQueries (logN - s.alphas.length + level.logInvRate) level.queries >>= fun qs ↦
   sampleChallenge >>= fun lam ↦
   queryOpenings index qs >>= fun words ↦
@@ -952,7 +965,7 @@ structure MidOK (P P' : LevelCode) (t : ℕ) (εmax : ENNReal) : Prop where
   gap : P'.n * P'.deg < P'.A * P'.A
   eO : eOod P P' ≤ εmax
   eO1 : eOod P P' < 1
-  eQ : (2 : ENNReal)⁻¹ ^ Spec.Verifier.Whir.queryGrindingBits * (eQuery P t + eLam P' t) ≤ εmax
+  eQ : (2 : ENNReal)⁻¹ ^ LeanVM.Parameters.Whir.queryGrindingBits * (eQuery P t + eLam P' t) ≤ εmax
   eQ1 : eQuery P t < 1
 
 /-! ### The steps -/
@@ -963,7 +976,7 @@ variable {μ ℓ₀ : ℕ} {w : List E → E} {i : ℕ} {P P' : LevelCode} {pre 
   {B : List (ℕ × ℕ × Word) → TPred}
 
 /-- The commitment appends the next level's word, of its shape. -/
-theorem mid_commit {logN : ℕ} {next : Spec.Verifier.Whir.Level} (hκ : P.κ = P'.ℓ + P'.κ)
+theorem mid_commit {logN : ℕ} {next : LeanVM.Parameters.Whir.Level} (hκ : P.κ = P'.ℓ + P'.κ)
     (hnext : next.fold = P'.ℓ ∧ next.logInvRate = P'.R) (s : WhirState)
     (rounds : List E) (cs : List (ℕ × ℕ × Word))
     (hI : RoundInv μ ℓ₀ w i P pre B s rounds cs) (hB : PredStable i B) (hS : ShapeOK i P cs)
@@ -1119,7 +1132,7 @@ open Classical in
 /-- **The rest of a level with a next one**: from the invariant after all its rounds, the
 groups escape within `εmax` after their grinds and the next level starts in its doom. -/
 noncomputable def midTailSpec {α : Type} {Post : α → List Ev → Prop} {εmax T : ENNReal}
-    (logN : ℕ) (level next : Spec.Verifier.Whir.Level) (hlogN : logN = μ)
+    (logN : ℕ) (level next : LeanVM.Parameters.Whir.Level) (hlogN : logN = μ)
     (hlev : level.fold = P.ℓ ∧ level.logInvRate = P.R)
     (hnext : next.fold = P'.ℓ ∧ next.logInvRate = P'.R) (M : MidOK P P' level.queries εmax)
     (hB : PredStable i B) (s : WhirState) (rounds : List E)
@@ -1147,7 +1160,7 @@ noncomputable def midTailSpec {α : Type} {Post : α → List Ev → Prop} {εma
       exact escRet_mid_ood_le M.hκ M.gap s rounds h₀ hp).bind' fun z ↦
   (readInv (MidI2 μ ℓ₀ w i P P' pre B s rounds z) (T := 0) zero_le).bind' fun y ↦
   (grindInv (MidI2 μ ℓ₀ w i P P' pre B s rounds z)
-    (b := Spec.Verifier.Whir.queryGrindingBits) (by decide)
+    (b := LeanVM.Parameters.Whir.queryGrindingBits) (by decide)
     (T := eQuery P level.queries + (eLam P' level.queries + 0))
     (by simpa using M.eQ)).bind' fun _ ↦
   (Spec.ofNoMove (Pre := fun h ↦ MidI2 μ ℓ₀ w i P P' pre B s rounds z (commits h))
@@ -1217,8 +1230,10 @@ sumcheck on it, each round's polynomial of degree two.
 
 section
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier LeanPcs.Field
-  Spec.Verifier.Compile.VerifierProgram Finset
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier
+  LeanPcs.Field
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Compile.VerifierProgram Finset
 
 /-- A tail round's escape, `2/|E|`. -/
 noncomputable def eTail : ENNReal := (2 : ENNReal) / Fintype.card E
@@ -1326,8 +1341,10 @@ not satisfy the level's predicate after its rounds.
 
 section
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier LeanPcs.Field
-  Spec.Verifier.Compile.VerifierProgram Finset Polynomial
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier
+  LeanPcs.Field
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Compile.VerifierProgram Finset Polynomial
 
 /-! ### The final level's positions -/
 
@@ -1383,10 +1400,10 @@ noncomputable def finalQueriesSpec {εmax e : ENNReal} {Pre : List Ev → Prop}
 /-! ### The program -/
 
 /-- The final level after its fold rounds, returning the final polynomial's coefficients. -/
-def finalTailG (logN laneFolds : ℕ) (eb : List E → E) (index : ℕ) (level : Spec.Verifier.Whir.Level)
+def finalTailG (logN laneFolds : ℕ) (eb : List E → E) (index : ℕ) (level : LeanVM.Parameters.Whir.Level)
     (s : WhirState) (alphas : List E) : VerifierProgram (List E) :=
   readScalars (2 ^ (logN - s.alphas.length)) >>= fun folded ↦
-  grindProofOfWork Spec.Verifier.Whir.queryGrindingBits >>= fun _ ↦
+  grindProofOfWork LeanVM.Parameters.Whir.queryGrindingBits >>= fun _ ↦
   (sampleQueries (logN - s.alphas.length + level.logInvRate) level.queries >>= fun qs ↦
     queryOpenings index qs >>= fun words ↦
     VerifierProgram.require ((List.zip qs words).all fun (qq, row) ↦
@@ -1469,7 +1486,7 @@ theorem mem_zip_map_self {α β : Type} (W : α → β) {qs : List α} {q : α} 
 /-- **The final level**: the code relations and the groups' escapes within `εmax`. -/
 structure FinalOK (P : LevelCode) (t : ℕ) (εmax : ENNReal) : Prop where
   hA : 1 ≤ P.A
-  eQ : (2 : ENNReal)⁻¹ ^ Spec.Verifier.Whir.queryGrindingBits * eQuery P t ≤ εmax
+  eQ : (2 : ENNReal)⁻¹ ^ LeanVM.Parameters.Whir.queryGrindingBits * eQuery P t ≤ εmax
   eQ1 : eQuery P t < 1
   eT : eTail ≤ εmax
 
@@ -1549,7 +1566,7 @@ open Classical in
 /-- The final level's queries escape within `eQuery`: a query group that passes the check at the
 committed word lands in the final polynomial's agreement set, unless the tail invariant holds or the
 final polynomial's descent is good. -/
-theorem finalQueries_escRet_le {εmax : ENNReal} (level : Spec.Verifier.Whir.Level) (hw : IsMultiaffine μ w)
+theorem finalQueries_escRet_le {εmax : ENNReal} (level : LeanVM.Parameters.Whir.Level) (hw : IsMultiaffine μ w)
     (hℓ₀ : ℓ₀ ≤ μ) (hlev : level.fold = P.ℓ ∧ level.logInvRate = P.R)
     (F : FinalOK P level.queries εmax) (s : WhirState) (rounds : List E)
     (hmu : μ - s.alphas.length = P.κ ∧ rounds.length = P.ℓ ∧ GluedOK μ s ∧ s.alphas.length ≤ μ)
@@ -1625,7 +1642,7 @@ open Classical in
 /-- **The final level after its fold rounds**: the query group escapes within `εmax` after its
 grind, each tail round within `εmax`, and the terminal check fails unless the final polynomial's
 descent is good (`FinGood`). -/
-noncomputable def finalTailSpec {εmax : ENNReal} (level : Spec.Verifier.Whir.Level) (hw : IsMultiaffine μ w)
+noncomputable def finalTailSpec {εmax : ENNReal} (level : LeanVM.Parameters.Whir.Level) (hw : IsMultiaffine μ w)
     (hℓ₀ : ℓ₀ ≤ μ) (hlev : level.fold = P.ℓ ∧ level.logInvRate = P.R)
     (F : FinalOK P level.queries εmax) (hB : PredStable i B) (s : WhirState)
     (rounds : List E) :
@@ -1646,7 +1663,7 @@ noncomputable def finalTailSpec {εmax : ENNReal} (level : Spec.Verifier.Whir.Le
   (readNInv I (T := 0) zero_le (2 ^ (μ - s.alphas.length))).bind' fun folded ↦
   if hfl : folded.length = 2 ^ (μ - s.alphas.length) then
   (grindInv (fun cs ↦ folded.length = 2 ^ (μ - s.alphas.length) ∧ I cs)
-    (b := Spec.Verifier.Whir.queryGrindingBits) (by decide) (T := eQuery P level.queries + 0)
+    (b := LeanVM.Parameters.Whir.queryGrindingBits) (by decide) (T := eQuery P level.queries + 0)
     (by simpa using F.eQ)).bind' fun _ ↦
   (finalQueriesSpec (Pre := fun h ↦ folded.length = 2 ^ (μ - s.alphas.length) ∧
       I (commits h))
@@ -1680,7 +1697,7 @@ The opening's input (`verify_whir(log_n, log_inv_rate, target, root, evaluate_ba
 `crates/verifier/src/whir.rs`) is the
 level-0 commitment `W₀`, a weight function `w` (the batched `evaluate_basis`, a function of a point
 of the stack's cube, bit `0` first) and a target `t`. Its relation, in the terms of
-`LeanPcs.Protocol.EndToEnd.Candidates`: **every candidate `q` of `W₀` at the Johnson threshold
+`LeanVM.Protocol.EndToEnd.Candidates`: **every candidate `q` of `W₀` at the Johnson threshold
 violates the claim**, `¬ StackClaim.Holds μ (w, t) q`, i.e. `Σ_j w(j) q_j ≠ t`.
 
 The verifier's sumcheck runs in the order (lanes, message bits): the first `ℓ₀ = 6` variables are
@@ -1700,8 +1717,10 @@ the lanes, which are the stack's six high bits, and its weight at a point `p` is
 
 section
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Prover Spec.Verifier LeanPcs.Field
-  LeanPcs.Protocol.EndToEnd Finset Polynomial
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier LeanPcs.Field
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Compile (Word)
+open Finset Polynomial LeanVM.Protocol.EndToEnd
 
 theorem bitsToNat_append {m n : ℕ} (x : Fin m → Bool) (u : Fin n → Bool) :
     bitsToNat (Fin.append x u) = bitsToNat x + 2 ^ m * bitsToNat u := by
@@ -1952,7 +1971,7 @@ end
 /-!
 ## The ladder, the trace and the opening
 
-For the ladder of levels `config = derive_config(μ, R)` (`Spec.Verifier.Whir.ladder`) and a
+For the ladder of levels `config = derive_config(μ, R)` (`LeanVM.Parameters.Whir.ladder`) and a
 code per level (`codes i`: message variables `κ_i` after its folds, rate, folds, threshold):
 
 * `LadderOK codes εmax i levels`: the levels match the codes, and each level's groups escape
@@ -1966,21 +1985,23 @@ code per level (`codes i`: message variables `κ_i` after its folds, rate, folds
 
 section
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Prover Spec.Verifier
-  LeanPcs.Protocol.EndToEnd Finset
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Compile (Word)
+open Finset LeanVM.Protocol.EndToEnd
 
 /-! ### The ladder -/
 
 /-- **The ladder's hypotheses** from level `i`. -/
-def LadderOK (codes : ℕ → LevelCode) (εmax : ENNReal) : ℕ → List Spec.Verifier.Whir.Level → Prop
+def LadderOK (codes : ℕ → LevelCode) (εmax : ENNReal) : ℕ → List LeanVM.Parameters.Whir.Level → Prop
   | _, [] => True
   | i, [level] => level.fold = (codes i).ℓ ∧ level.logInvRate = (codes i).R ∧
       FinalOK (codes i) level.queries εmax
   | i, level :: next :: rest => level.fold = (codes i).ℓ ∧ level.logInvRate = (codes i).R ∧
       MidOK (codes i) (codes (i + 1)) level.queries εmax ∧ LadderOK codes εmax (i + 1) (next :: rest)
 
-theorem LadderOK.head {codes : ℕ → LevelCode} {εmax : ENNReal} {i : ℕ} {level : Spec.Verifier.Whir.Level}
-    {rest : List Spec.Verifier.Whir.Level} (h : LadderOK codes εmax i (level :: rest)) :
+theorem LadderOK.head {codes : ℕ → LevelCode} {εmax : ENNReal} {i : ℕ} {level : LeanVM.Parameters.Whir.Level}
+    {rest : List LeanVM.Parameters.Whir.Level} (h : LadderOK codes εmax i (level :: rest)) :
     level.fold = (codes i).ℓ ∧ level.logInvRate = (codes i).R := by
   cases rest with
   | nil => exact ⟨h.1, h.2.1⟩

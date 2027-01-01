@@ -14,7 +14,7 @@ public import Pi1.Complete.Core.Flock.Algebra
 
 namespace Pi1.Complete.Core.Flock
 
-open Spec.Field Spec Spec.Pi1.FlockProver Finset Pi1.Rounds
+open LeanVM.Parameters Spec Spec.Pi1.FlockProver Finset Pi1.Rounds
 
 /-- On the low half, adding a coordinate `r` multiplies `cubeEq` by `1 + r`. -/
 theorem cubeEq_snoc_low (ps : List E) (r : E) {x : ℕ} (hx : x < 2 ^ ps.length) :

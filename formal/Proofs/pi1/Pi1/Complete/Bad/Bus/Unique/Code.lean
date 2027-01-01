@@ -3,7 +3,7 @@ module
 
 public import Pi1.Complete.Bad.Bus.Unique.Root
 public import LeanPcs.WhirProver.Ntt
-public import LeanPcs.Protocol.Whir.NovelCode
+public import LeanVM.Protocol.Whir.NovelCode
 public import LeanPcs.Complete.Levels
 
 /-!
@@ -11,7 +11,7 @@ public import LeanPcs.Complete.Levels
 
 The stack's level-`0` word holds, at each leaf `p < 2^(μ-6+R)`, the `64` lanes' codeword entries at `x_p`
 (`LeanPcs.WhirProver.Enc.stackWordFast_eq`); the encoder `Enc_{κ,R}` is injective for `κ + R ≤ 64`
-(`LeanPcs.Protocol.Whir.enc_injective`), so two stacks with the same word at every leaf of the domain are equal
+(`LeanVM.Protocol.Whir.enc_injective`), so two stacks with the same word at every leaf of the domain are equal
 (**`stackWordFast_inj`**).
 -/
 
@@ -19,8 +19,10 @@ The stack's level-`0` word holds, at each leaf `p < 2^(μ-6+R)`, the `64` lanes'
 
 namespace Pi1.Complete.Bad
 
-open LeanPcs Spec.Field LeanPcs.Protocol LeanPcs.Protocol.Whir LeanPcs.Protocol.Whir.Complete LeanPcs.Field
-  LeanPcs.Protocol.EndToEnd LeanPcs.WhirProver Spec.Prover LeanPcs.WhirProver.Enc LeanPcs.Complete
+open LeanPcs LeanVM.Parameters LeanPcs.Protocol LeanPcs.Protocol.Whir LeanPcs.Protocol.Whir.Complete LeanPcs.Field
+  LeanVM.Protocol LeanVM.Protocol.Whir LeanVM.Protocol.Whir.Complete
+  LeanPcs.Protocol.EndToEnd LeanPcs.WhirProver LeanVM.Prover LeanPcs.WhirProver.Enc LeanPcs.Complete
+  LeanVM.Protocol.EndToEnd
 
 /-- A lane's encoder entries on the domain determine the lane. -/
 theorem encKAt_inj {κ R : ℕ} (h : κ + R ≤ 64) {a b : (Fin κ → Bool) → K}
@@ -35,7 +37,7 @@ theorem encKAt_inj {κ R : ℕ} (h : κ + R ≤ 64) {a b : (Fin κ → Bool) →
 /-- **Two stacks with the same level-`0` word on the domain are equal.** -/
 theorem stackWordFast_inj {μ R : ℕ} (h6 : laneBits ≤ μ) (h64 : μ - laneBits + R ≤ 64) (hμ : μ ≤ 64)
     (a b : Vector K (2 ^ μ))
-    (h : ∀ p < 2 ^ (μ - laneBits + R), stackWordFast μ R a.toArray p = stackWordFast μ R b.toArray p) :
+    (h : ∀ p < 2 ^ (μ - laneBits + R), stackWordFast μ R 64 a.toArray p = stackWordFast μ R 64 b.toArray p) :
     a = b := by
   have hw : ∀ p < 2 ^ (μ - laneBits + R), stackWord μ R (columnOf a) p = stackWord μ R (columnOf b) p := by
     intro p hp

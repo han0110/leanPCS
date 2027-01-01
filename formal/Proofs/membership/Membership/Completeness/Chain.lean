@@ -34,7 +34,7 @@ attribute [local irreducible] LeanPcs.Protocol.Compile.instFintypeDigest instFin
 
 namespace Membership.Completeness
 
-open Spec Spec.Membership Spec.Field LeanPcs.Protocol LeanPcs.Field
+open Spec Spec.Membership LeanVM.Parameters LeanPcs.Protocol LeanPcs.Field LeanVM.Protocol
 open PcsUse (Evals BadSet FreshBad answersOf)
 open Spec.LeanPcs (Digest320)
 open LeanPcs (PermutationTranscript)

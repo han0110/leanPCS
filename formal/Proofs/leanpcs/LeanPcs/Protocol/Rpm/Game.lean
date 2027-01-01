@@ -1,9 +1,9 @@
 module
 
 public import Spec.Verifier.Lib
-public import Security.Rpm
+public import Security.Model
 public import LeanPcs.Protocol.WithHash
-public import LeanPcs.Protocol.Errors
+public import LeanVM.Protocol.Errors
 public import VCVio.OracleComp.QueryTracking.RandomOracle.Basic
 public import VCVio.EvalDist.ProbabilityNotation
 public import LeanPcs.Protocol.Rpm.Lanes
@@ -17,10 +17,11 @@ In order:
 
 * adversaries with coins do no better than deterministic ones (`exists_det_ro`, `exists_det_rpm`),
   and the random-permutation runs bounded by deterministic ones (`rpmRun_le_det`);
-* a cache of `LeanPcs.Common`'s two-oracle transfer read on lanes (`cmap`).
+* a cache of `Common`'s two-oracle transfer read on lanes (`cmap`).
 -/
 
 namespace LeanPcs.Protocol.Rpm
+open LeanVM.Protocol
 
 @[expose] public section
 
@@ -34,7 +35,7 @@ at a coin, the best of the finitely many continuations; at an oracle query, the 
 the best continuation at each answer. Two instances:
 
 * **the random oracles** (`exists_det_ro`): the random-oracle adversary that the random-permutation
-  transfer produces (`LeanPcs.Common.advS2`: the adversary with the indifferentiability simulator) also
+  transfer produces (`Common.advS2`: the adversary with the indifferentiability simulator) also
   flips coins, and the random-oracle bound is for adversaries querying the two oracles only;
 * **the random permutation** (`exists_det_rpm`): an adversary with coins against
   `loggedRandomPermutationOracles`, the state the permutation's edges and the transcript the
@@ -46,7 +47,10 @@ section
 
 open OracleComp OracleSpec
 open scoped ENNReal
-open Spec.LeanIsa Spec.Keccak LeanPcs.Protocol.Compile Spec.Verifier.Compile
+open LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Compile
+  LeanVM.Protocol.Compile
+open LeanVM (decEqFinFunction bitLength log2Ceil)
+open LeanVM.Protocol (Digest256)
 
 /-- Oracle calls of any oracles beside coins, coins free. -/
 def oracleCalls {ι : Type} : ℕ ⊕ ι → ℕ
@@ -247,17 +251,20 @@ end
 /-!
 ## The transfer's byte oracles
 
-`LeanPcs.Common`'s two-oracle transfer (`LeanPcs.Common.transfer2_pow508`) is stated for games
-`rpmGame2 pre A post` on byte states (`LeanPcs.Common.KState`), with the hash returning 32 bytes
-(`LeanPcs.Common.DigestBytes`). `cmap` reads a cache of its byte oracles on lanes.
+`Common`'s two-oracle transfer (`Common.transfer2_pow508`) is stated for games
+`rpmGame2 pre A post` on byte states (`Common.KState`), with the hash returning 32 bytes
+(`Common.DigestBytes`). `cmap` reads a cache of its byte oracles on lanes.
 -/
 
 section
 
-open Spec.Keccak LeanPcs.Protocol.Compile Spec.Verifier.Compile LeanPcs.Common
+open LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Compile LeanVM.Protocol.Compile Common
+open LeanVM (decEqFinFunction bitLength log2Ceil)
+open LeanVM.Semantics (KeccakState)
+open LeanVM.Protocol (Digest256)
 open OracleComp OracleSpec
 
-/-- The two random oracles of `LeanPcs.Common`, on bytes: the hash and the permutation calls. -/
+/-- The two random oracles of `Common`, on bytes: the hash and the permutation calls. -/
 abbrev HFS := Common.hfSpec Bytes Common.DigestBytes Common.KState
 
 /-- A cache of the byte oracles, read on lanes. -/

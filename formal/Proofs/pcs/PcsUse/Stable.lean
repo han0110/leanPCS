@@ -7,7 +7,7 @@ public import PcsUse.Fs
 
 leanPCS's extractor reads a commitment's words off the Merkle tree under its root, in the hash
 answers of the log (`LeanPcs.wordUnder`: the leaves whose openings climb to the root), then takes
-that word's sole candidate (`LeanPcs.Protocol.EndToEnd.Candidates`, level `0` in the unique-decoding regime). A
+that word's sole candidate (`LeanVM.Protocol.EndToEnd.Candidates`, level `0` in the unique-decoding regime). A
 Fiat–Shamir challenge drawn after the root is known is independent of that
 word: off the bad set `stableBad` of `PcsUse.Fs` (at most three digests an evaluation before,
 `card_stableBad_le`), the word under every root known at a prefix of the transcript is the word under
@@ -34,9 +34,9 @@ open scoped ENNReal
 
 namespace PcsUse
 
-open LeanPcs Spec.LeanPcs LeanPcs.Protocol.Rpm Spec.Field LeanPcs.Protocol
-  LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile
+open LeanPcs Spec.LeanPcs LeanPcs.Protocol.Rpm LeanVM.Parameters LeanPcs.Protocol LeanPcs.Field LeanPcs.Protocol.Compile
+  LeanVM.Protocol
+  LeanVM.Protocol.Compile
 
 /-! ## The bad set -/
 
@@ -345,7 +345,7 @@ theorem commitQueries_take (log : Rpm.Log) (k : ℕ) :
 /-- **leanPCS's extractor returns a candidate's words** of the word under the commitment's root. -/
 theorem pcsExtractor_mem_candidates {shape : Spec.LeanPcs.Shape} {c : Spec.LeanPcs.Commitment} {log : Rpm.Log}
     {words : Vector K (2 ^ shape.n)} (h : pcsExtractor shape c log = some words) :
-    ∃ q ∈ LeanPcs.Protocol.EndToEnd.Candidates shape.n shape.logInvRate (thr0 shape)
+    ∃ q ∈ LeanVM.Protocol.EndToEnd.Candidates shape.n shape.logInvRate (thr0 shape)
       (wordUnder (lookupEval (commitEvals log)) shape c.root), q.values = words := by
   unfold pcsExtractor extractOn extractAt at h
   split at h

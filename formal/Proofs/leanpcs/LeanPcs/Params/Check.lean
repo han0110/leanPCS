@@ -34,7 +34,7 @@ message's after its grind. `pcsShapeOK n ν_0` checks, in natural numbers:
 
 namespace LeanPcs
 
-open Spec.LeanPcs Spec.Field
+open Spec.LeanPcs LeanVM.Parameters
 open LeanPcs.Protocol.Whir.Params (Cert)
 
 @[expose] public section
@@ -56,7 +56,7 @@ def levelChecks (κprev : ℕ) (c : Cert) (level : Level) : Bool :=
     decide (1 ≤ level.whir.fold) && decide (c.n * c.D < c.A * c.A) &&
     decide (level.foldGrindingBits ≤ 16) &&
     decide ((2 * c.list + c.exc) * 2 ^ (securityBits - level.foldGrindingBits) ≤ 2 ^ 192) &&
-    decide ((c.A - 1) ^ level.whir.queries * 2 ^ (securityBits - Spec.Verifier.Whir.queryGrindingBits) ≤
+    decide ((c.A - 1) ^ level.whir.queries * 2 ^ (securityBits - LeanVM.Parameters.Whir.queryGrindingBits) ≤
       c.n ^ level.whir.queries)
 
 /-- The levels' checks, and between consecutive levels the query message with the next batching
@@ -66,7 +66,7 @@ def chainChecks : ℕ → List Cert → List Level → Bool
   | κprev, c :: c' :: rest, level :: level' :: levels =>
     levelChecks κprev c level &&
       decide (((c.A - 1) ^ level.whir.queries * 2 ^ 192 + (level.whir.queries + 1) *
-          c'.list * c.n ^ level.whir.queries) * 2 ^ (securityBits - Spec.Verifier.Whir.queryGrindingBits) ≤
+          c'.list * c.n ^ level.whir.queries) * 2 ^ (securityBits - LeanVM.Parameters.Whir.queryGrindingBits) ≤
         c.n ^ level.whir.queries * 2 ^ 192) &&
       decide (c'.list.choose 2 * c.κ * 2 ^ securityBits ≤ 2 ^ 192) &&
       decide (1 ≤ c.κ) && chainChecks c.κ (c' :: rest) (level' :: levels)
@@ -74,10 +74,10 @@ def chainChecks : ℕ → List Cert → List Level → Bool
 
 /-- **The check of a shape.** -/
 def pcsShapeOK (n logInvRate : ℕ) : Bool :=
-  match ladder n logInvRate, pcsCertsOf n logInvRate with
+  match Spec.LeanPcs.ladder n logInvRate, pcsCertsOf n logInvRate with
   | some levels, c :: rest =>
     chainChecks n (c :: rest) levels && decide (c.R = logInvRate) &&
-      decide (levels.head?.map (·.whir.fold) = some Spec.Verifier.Whir.initialFold) &&
+      decide (levels.head?.map (·.whir.fold) = some LeanVM.Parameters.Whir.initialFold) &&
       decide (c.list = 1)
   | _, _ => false
 

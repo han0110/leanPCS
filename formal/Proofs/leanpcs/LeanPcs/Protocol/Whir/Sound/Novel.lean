@@ -1,16 +1,16 @@
 module
 
-public import LeanPcs.Protocol.Whir.Sound.Lanes
-import LeanPcs.Protocol.ToArkLib.Whir.Ood
-import LeanPcs.Protocol.ToArkLib.Whir.Counting
+public import LeanVM.Protocol.Whir.Sound.Lanes
+import LeanVM.Protocol.ToArkLib.Whir.Ood
+import LeanVM.Protocol.ToArkLib.Whir.Counting
 public import LeanPcs.Protocol.Whir.Sound.Weights
 public import LeanPcs.Protocol.Whir.Sound.Tuple
-import LeanPcs.Protocol.Whir.NovelCode
-import LeanPcs.Protocol.ToCompPoly.Multilinear
-import LeanPcs.Protocol.Whir.SubspaceAt
+import LeanVM.Protocol.Whir.NovelCode
+import LeanVM.Protocol.ToCompPoly.Multilinear
+import LeanVM.Protocol.Whir.SubspaceAt
 import LeanPcs.Field
-import LeanPcs.ToMathlib.List
-import LeanPcs.ToMathlib.Nat
+import LeanVM.ToMathlib.List
+import LeanVM.ToMathlib.Nat
 
 /-!
 # The level interface and the novel basis
@@ -23,6 +23,7 @@ In order:
 -/
 
 namespace LeanPcs.Protocol.Whir.Sound
+open LeanVM.Protocol LeanVM.Protocol.Whir LeanVM.Protocol.Whir.Sound
 
 @[expose] public section
 
@@ -55,7 +56,8 @@ messages make the same claims.
 
 section
 
-open Spec.Field Spec.Verifier Finset Polynomial CompPoly LeanPcs.Field CMlPolynomialEval
+open LeanVM.Parameters LeanVM.Protocol.Verifier Finset Polynomial CompPoly LeanPcs.Field CMlPolynomialEval
+open LeanVM.Protocol.KeccakHash (digestHalves)
 
 /-! ### Messages of tuples -/
 
@@ -345,7 +347,7 @@ end
 ## The novel basis in the verifier
 
 `novel_basis` and `novel_eval` (`crates/verifier/src/whir.rs`,
-`Spec.Verifier.novelBasis`, `novelEval`) evaluate a polynomial given by its
+`LeanVM.Protocol.Verifier.novelBasis`, `novelEval`) evaluate a polynomial given by its
 novel-basis coefficients at a domain point from the values `Ŵ_i(x)` (`subspaceAt`):
 
 * `novel_add_two_pow`: `X_(c + 2^k) = X_c Ŵ_k` for `c < 2^k`;
@@ -358,7 +360,8 @@ novel-basis coefficients at a domain point from the values `Ŵ_i(x)` (`subspaceA
 
 section
 
-open Spec.Field Spec.Verifier Finset Polynomial
+open LeanVM.Parameters LeanVM.Protocol.Verifier Finset Polynomial
+open LeanVM.Protocol.KeccakHash (digestHalves)
 
 /-! ### Doubling the basis -/
 

@@ -9,7 +9,7 @@
 module
 
 public import LeanPcs.Protocol.Whir.Complete.Script
-import LeanPcs.Protocol.Whir.Complete.Tables
+import LeanVM.Protocol.Whir.Complete.Tables
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 import Mathlib.Tactic.LinearCombination
@@ -20,7 +20,7 @@ import Mathlib.Algebra.CharP.Two
 /-!
 # Honest sumcheck rounds on the wire
 
-The verifier program's `sumcheck claim count modes` (`Spec.Verifier.sumcheck`,
+The verifier program's `sumcheck claim count modes` (`LeanVM.Protocol.Verifier.sumcheck`,
 `crates/verifier/src/transcript.rs`) reads, per round, a polynomial of `count` coefficients with
 one coefficient left out: in plain mode (`none`) the linear one, in equality mode (`some r`) the
 constant one, which it derives from the running claim. Then it samples the challenge and moves to
@@ -33,10 +33,11 @@ the coefficient the verifier derives (`wire`).
 -/
 
 namespace LeanPcs.Protocol.EndToEnd.Complete
+open LeanVM.Protocol LeanVM.Protocol.EndToEnd
 
-open Spec.Prover (Script)
+open LeanVM.Prover (Script)
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Prover Spec.Verifier
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier
 open Polynomial
 
 @[expose] public section
@@ -48,18 +49,6 @@ def PolyLE (d : ℕ) (f : E → E) : Prop :=
   ∃ P : E[X], P.natDegree ≤ d ∧ ∀ x, f x = P.eval x
 
 /-! ## Coefficient lists -/
-
-/-- `polyEval` is the sum of the coefficients times the powers. -/
-theorem polyEval_eq_sum : ∀ (l : List E) (x : E),
-    polyEval l x = ∑ i ∈ Finset.range l.length, l.getD i 0 * x ^ i
-  | [], x => by simp [polyEval]
-  | c :: l, x => by
-    have h : polyEval (c :: l) x = polyEval l x * x + c := rfl
-    rw [h, polyEval_eq_sum l x, List.length_cons, Finset.sum_range_succ', Finset.sum_mul]
-    refine congrArg₂ (· + ·) ?_ ?_
-    · exact Finset.sum_congr rfl fun i _ ↦ by
-        rw [List.getD_cons_succ, pow_succ]; ring
-    · rw [List.getD_cons_zero, pow_zero, mul_one]
 
 /-- The coefficient list of a polynomial function of degree at most `d`, `d + 1` coefficients,
 constant first (zeros if `f` is not one). -/

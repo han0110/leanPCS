@@ -41,7 +41,7 @@ attribute [local irreducible] instFintypeVector
 
 namespace Pi1.Sound.Chain
 
-open Spec LeanPcs.Protocol LeanPcs Spec.LeanPcs PcsUse.Rate Pi1.Rounds
+open Spec LeanPcs.Protocol LeanPcs Spec.LeanPcs PcsUse.Rate Pi1.Rounds LeanVM.Protocol
 open LeanPcs (PermutationTranscript)
 open PcsUse (FreshBad answersOf)
 open PcsUse.Chain (ncard_mono ncard_or_le ncard_exists_mem_le)

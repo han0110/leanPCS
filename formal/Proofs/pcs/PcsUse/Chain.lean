@@ -25,7 +25,7 @@ public import PcsUse.RawFresh
 public import PcsUse.Agree
 public import PcsUse.FoldChal
 public import Spec.Membership.Half
-public import LeanPcs.Common.FieldLaws
+public import Common.FieldLaws
 public import Base.Chi.Cantor
 public import LeanPcs.Zk.Alg.Layout
 public import Spec.Membership.Verifier
@@ -33,7 +33,7 @@ public import Base.QuotientSecurity.Concrete
 public import Base.QuotientSecurity.Tables
 public import LeanPcs.Field
 public import Security.Membership
-public import LeanPcs.Common.Probability
+public import Common.Probability
 public import Base.Keccak.Bytes
 
 /-!
@@ -60,7 +60,7 @@ namespace PcsUse.Chain
 
 section
 open OracleComp OracleSpec
-open Spec Spec.Field Spec.Keccak LeanPcs.Protocol LeanPcs.Field
+open Spec LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanPcs.Protocol LeanPcs.Field LeanVM.Protocol
 open Security.Frame (recorded)
 open PcsUse (Always)
 export PcsUse (always_true)
@@ -222,7 +222,7 @@ end
 /-! ## Fresh answers -/
 
 section
-open Spec LeanPcs.Protocol
+open Spec LeanPcs.Protocol LeanVM.Protocol
 open PcsUse (Evals BadSet FreshBad answersOf)
 open LeanPcs (PermutationTranscript)
 open Spec.LeanPcs (Digest320)

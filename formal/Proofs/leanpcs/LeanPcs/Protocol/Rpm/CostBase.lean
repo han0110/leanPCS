@@ -8,10 +8,10 @@
 module
 
 public import LeanPcs.Protocol.WithHash
-public import LeanPcs.Protocol.KeccakHash
+public import LeanVM.Protocol.KeccakHash
 public import LeanPcs.Protocol.Rpm.RomRelabel
-public import LeanPcs.Common.QueryCost
-import LeanPcs.Common.Lemmas
+public import Common.QueryCost
+import Common.Lemmas
 import VCVio.EvalDist.Monad.Basic
 
 @[expose] public section
@@ -26,10 +26,13 @@ and leanPCS's completeness (`LeanPcs/Complete/Cost*.lean`, `ExpTools.lean`).
 -/
 
 namespace LeanPcs.Protocol.Rpm
+open LeanVM.Protocol
 
-open Spec.Field Spec.Keccak Spec.Verifier LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover
-  LeanPcs.Protocol.KeccakHash
-open Spec.Prover (searchM)
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanVM.Protocol.Verifier LeanPcs.Protocol.Compile
+  LeanVM.Protocol.Compile LeanVM.Prover
+open LeanVM.Semantics (KeccakState)
+open LeanVM.Protocol.KeccakHash
+open LeanVM.Prover (searchM)
 open LeanPcs.Protocol (findNonceBelow)
 open OracleComp OracleSpec
 
@@ -95,8 +98,8 @@ theorem allQ_duplex (sp : Sponge) : AllQueriesSatisfy (duplex callKeccakF1600 sp
   allQueriesSatisfy_bind (allQ_queryF _) fun _ ↦ allQ_pure _
 
 theorem allQ_absorb (sp : Sponge) (x : E) (tag : ℕ) :
-    AllQueriesSatisfy (Compile.absorb callKeccakF1600 sp x tag) Short := by
-  unfold Compile.absorb
+    AllQueriesSatisfy (LeanVM.Protocol.Compile.absorb callKeccakF1600 sp x tag) Short := by
+  unfold LeanVM.Protocol.Compile.absorb
   split
   · exact allQueriesSatisfy_bind (allQ_duplex sp) fun _ ↦ allQ_pure _
   · exact allQueriesSatisfy_bind (allQ_pure _) fun _ ↦ allQ_pure _

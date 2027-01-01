@@ -25,9 +25,10 @@ namespace LeanPcs.Zk.Masked
 
 variable {L : ZkLayout}
 
-open Spec.Field Spec.LeanIsa LeanPcs.Protocol LeanPcs.Protocol.KeccakHash
-open LeanPcs.Protocol.Compile Spec.Prover Spec.Verifier
-open Spec.Prover (Script)
+open LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol LeanVM.Protocol
+  LeanVM.Protocol.KeccakHash
+  LeanPcs.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier
+open LeanVM.Protocol.Compile (Word)
 open LeanPcs.Protocol (findNonceBelow)
 open LeanPcs.Prover
 open LeanPcs.Natural (claimSeedWith_natural arrayMapM_natural absorb_natural

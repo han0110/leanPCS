@@ -6,10 +6,10 @@
 
 module
 
-import LeanPcs.Protocol.EndToEnd.Front.LayoutArith
-import LeanPcs.Protocol.ToArkLib.Whir.Ood
+import LeanVM.Protocol.EndToEnd.Front.LayoutArith
+import LeanVM.Protocol.ToArkLib.Whir.Ood
 import LeanPcs.Protocol.Whir.Sound.Prob
-public import LeanPcs.Protocol.EndToEnd.Claims
+public import LeanVM.Protocol.EndToEnd.Claims
 public import LeanPcs.Protocol.Compile.SpecRules.Leaves
 import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.Data.Set.Card
@@ -22,8 +22,9 @@ against the cube points (`boolPoint`): what a claim `(eq(z, ·), y)` reads.
 -/
 
 namespace LeanPcs.Protocol.EndToEnd.Front
+open LeanVM.Protocol LeanVM.Protocol.EndToEnd LeanVM.Protocol.EndToEnd.Front
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Verifier
 open CompPoly CMlPolynomialEval
 open scoped ENNReal
 

@@ -18,11 +18,11 @@ import Mathlib.Data.Fintype.BigOperators
 /-!
 # Expectations over a group of challenges
 
-`Spec.Verifier.Compile.VerifierProgram.retExp g h₀ l p` is the expectation, over the challenges
+`LeanVM.Protocol.Compile.VerifierProgram.retExp g h₀ l p` is the expectation, over the challenges
 `p` draws
 before its first prover move, of `g` at the return. The joint bounds of `Spec.ofNoMove` are
 expectations of indicators. This module computes them for the move-free fragments of the WHIR
-verifier (`Spec.Verifier.verifyWhir`, transcribing `verify_whir`):
+verifier (`LeanVM.Protocol.Verifier.verifyWhir`, transcribing `verify_whir`):
 
 * algebra: `retExp_bind` (sequencing is iterated expectation), `retExp_mono`, `retExp_le_add`,
   `retExp_const_mul`, `retExp_le_one`, and `retExp_commits` (a function of the commitments of the
@@ -36,8 +36,8 @@ verifier (`Spec.Verifier.verifyWhir`, transcribing `verify_whir`):
 
 namespace LeanPcs.Protocol.Whir.Sound
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover
-  Spec.Verifier.Compile.VerifierProgram Finset
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover
+  LeanVM.Protocol.Compile.VerifierProgram Finset
 
 @[expose] public section
 

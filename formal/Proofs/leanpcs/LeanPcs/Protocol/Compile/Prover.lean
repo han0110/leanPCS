@@ -8,7 +8,7 @@ module
 
 public import LeanPcs.Protocol.Compile.Prog
 public import Spec.Prover.Run
-import LeanPcs.Protocol.KeccakHash
+import LeanVM.Protocol.KeccakHash
 public import Mathlib.Data.Nat.Notation
 public import LeanPcs.Protocol.OpenPruned
 import Mathlib.Logic.Equiv.PartialEquiv
@@ -17,19 +17,22 @@ import Mathlib.Logic.Equiv.PartialEquiv
 # The proof-of-work search
 
 The proof of work is `grind` (`crates/prover/fiat_shamir_prover/src/lib.rs`): the smallest `u64`
-nonce `n`, as the scalar with limbs `(n, 0, 0)` (`Spec.Prover.nonceOf`), which absorbed as a
+nonce `n`, as the scalar with limbs `(n, 0, 0)` (`LeanVM.Prover.nonceOf`), which absorbed as a
 nonce makes the low `bits` bits of the permutation's fourth lane zero. Here the search is bounded by a
 `fuel`: nonces `0, …, fuel - 1` (`findNonce`), and the nonce it finds passes the check the verifier
 makes (`powOk_of_findNonce`).
 -/
 
 
-open Spec.Verifier.Compile
+open LeanVM.Protocol.Compile
 
 namespace LeanPcs.Protocol.Compile
+open LeanVM.Protocol
 
-open _root_.Spec.Field Spec.Keccak
-open Spec.Prover (nonceOf)
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash
+open LeanVM.Semantics (KeccakState)
+open LeanVM.Protocol (Digest256)
+open LeanVM.Prover (nonceOf)
 
 @[expose] public section
 

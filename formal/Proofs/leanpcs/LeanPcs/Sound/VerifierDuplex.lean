@@ -14,11 +14,13 @@ lanes of the zero state or of an earlier answer (`LeanPcs.Protocol.Rpm.DuplexVm`
 
 namespace LeanPcs
 
-open Spec.LeanPcs Spec.Keccak LeanPcs.Protocol.Rpm Spec.Field LeanPcs.Protocol Spec.Verifier
-  LeanPcs.Protocol.KeccakHash LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile LeanPcs.Protocol.Compile.Rom
+open Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rpm LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol
+  LeanVM.Protocol.Verifier
+open LeanVM.Semantics (KeccakState)
+open LeanPcs.Field LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Protocol.KeccakHash
+  LeanPcs.Protocol.Compile.Rom
 open OracleComp OracleSpec
-open LeanPcs.Common (lazyRandomPermutationOracles)
+open Common (lazyRandomPermutationOracles)
 
 /-! ## The sponge over leanPCS's calls -/
 
@@ -30,8 +32,8 @@ theorem duplexP_duplexPcs {h : List KeccakState} {sp : Sponge} (hs : sp.state �
 
 theorem duplexP_absorbPcs {h : List KeccakState} {sp : Sponge} (hs : sp.state ∈ h) (x : E)
     (tag : ℕ) :
-    DuplexP (Compile.absorb (callPermutation (dw := 5)) sp x tag) h fun sp' h' ↦ sp'.state ∈ h' := by
-  simp only [Compile.absorb]
+    DuplexP (LeanVM.Protocol.Compile.absorb (callPermutation (dw := 5)) sp x tag) h fun sp' h' ↦ sp'.state ∈ h' := by
+  simp only [LeanVM.Protocol.Compile.absorb]
   split
   · exact (duplexP_duplexPcs hs).bind fun sp' h' hsp ↦ hsp
   · exact hs

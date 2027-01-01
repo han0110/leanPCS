@@ -21,9 +21,10 @@ as a number (`kNat`). Read by leanPCS's soundness (`LeanPcs.Sound.AnyProgram`).
 -/
 
 namespace LeanPcs.Protocol.EndToEnd.Sound
+open LeanVM.Protocol
 
-open Spec.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile LeanPcs.Protocol.Compile.Rom Spec.Verifier
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanPcs.Protocol.Compile.Rom
+  LeanVM.Protocol.Verifier
 
 @[expose] public section
 

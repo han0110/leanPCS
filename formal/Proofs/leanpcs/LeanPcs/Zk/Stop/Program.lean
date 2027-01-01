@@ -28,10 +28,11 @@ it until it ends (`weakFollows_fail`, `weakFollows_stopScript`). Its budget (`pC
 
 namespace LeanPcs.Zk
 
-open Spec.LeanPcs Spec.Field Spec.LeanIsa LeanPcs.Protocol Spec.Keccak
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier
+open Spec.LeanPcs LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol LeanVM.Protocol.KeccakHash
+  LeanVM.Protocol
+  LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanVM.Protocol.Verifier
 open LeanPcs.Protocol.EndToEnd.Sound (Moves)
-open Spec.Prover (Script)
+open LeanVM.Prover (Script)
 
 section Program
 

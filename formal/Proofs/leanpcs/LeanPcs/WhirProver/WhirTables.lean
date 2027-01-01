@@ -8,10 +8,10 @@ module
 
 public import Spec.Prover.Whir
 import LeanPcs.WhirProver.Ntt
-import LeanPcs.WhirProver.Mle
-import LeanPcs.ToMathlib.Array
+import LeanVM.Prover.Mle
+import LeanVM.ToMathlib.Array
 public import LeanPcs.Protocol.Whir.Complete.Encoding
-import LeanPcs.Protocol.Verifier.EqKernel
+import LeanVM.Protocol.Verifier.EqKernel
 
 /-!
 # The opening's tables
@@ -19,18 +19,20 @@ import LeanPcs.Protocol.Verifier.EqKernel
 Each array computation of `Spec/Prover/Whir.lean` is the list computation of the
 specification (`LeanPcs.Protocol.Whir.Complete`): the tail round's coefficients (`prodRound_eq`),
 the incremental fold (`toList_foldPairsA`; a fold, the multilinear
-extension and the equality table are `LeanPcs.WhirProver.Mle`'s), the out-of-domain claim's table
+extension and the equality table are `LeanVM.Prover.Mle`'s), the out-of-domain claim's table
 (`eqKernel_eq_tableOf`), gluing (`toList_glueTablesA`), the query table by tensor products
 (`toList_queryTableA`) and the stack table (`toList_stackTableA`).
 -/
 
 
-open Spec.Prover
+open LeanVM.Prover
 
 namespace LeanPcs.WhirProver.Enc
+open LeanVM.Prover
 
-open Spec.Field LeanPcs.Protocol.Whir LeanPcs.Protocol.Whir.Complete LeanPcs.Protocol Spec.Verifier
-open LeanPcs.Protocol.Verifier Finset
+open LeanVM.Parameters LeanPcs.Protocol.Whir LeanPcs.Protocol.Whir.Complete LeanPcs.Protocol LeanVM.Protocol.Verifier
+  LeanVM.Protocol.Whir LeanVM.Protocol.Whir.Complete LeanVM.Protocol
+open Finset LeanVM.Protocol.Verifier
 
 @[expose] public section
 
@@ -223,12 +225,12 @@ theorem queryTableA_aux {m : ℕ} (hm : m ≤ 64) : ∀ (L : List (E × ℕ)) (a
     rw [hz _ _ _ _ hia hit, hte i hi, hprod, ← novelAt_eq_prod hm hi]
 
 theorem toList_queryTableA {m : ℕ} (hm : m ≤ 64) (queries : List ℕ) (queryWeights : List E) :
-    (queryTableA m queries queryWeights).toList = queryTable m queries queryWeights := by
+    (queryTableA m queries queryWeights).toList = Protocol.Whir.Complete.queryTable m queries queryWeights := by
   obtain ⟨hs, hg⟩ := queryTableA_aux hm (List.zip queryWeights queries)
     (Array.replicate (2 ^ m) 0) (by simp)
-  refine list_ext_getD (by simp [queryTableA, hs, queryTable]) fun i hi ↦ ?_
+  refine list_ext_getD (by simp [queryTableA, hs, Protocol.Whir.Complete.queryTable]) fun i hi ↦ ?_
   have hi' : i < 2 ^ m := by simpa [queryTableA, hs] using hi
-  rw [toList_getD_E, queryTableA, hg i hi', queryTable,
+  rw [toList_getD_E, queryTableA, hg i hi', Protocol.Whir.Complete.queryTable,
     List.getD_eq_getElem _ _ (by simpa using hi'), List.getElem_map, List.getElem_range]
   simp [hi']
 

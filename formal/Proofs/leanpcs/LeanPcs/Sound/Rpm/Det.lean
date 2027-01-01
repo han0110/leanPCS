@@ -3,7 +3,7 @@ module
 public import LeanPcs.Sound.Rpm.Experiment
 public import LeanPcs.RpmCalls
 import LeanPcs.Protocol.ExperimentBridge
-import LeanPcs.Common.QueryCost
+import Common.QueryCost
 import VCVio.EvalDist.Monad.Basic
 
 /-!
@@ -34,10 +34,10 @@ open scoped ENNReal
 
 namespace LeanPcs
 
-open Spec.LeanPcs Spec.Keccak LeanPcs.Protocol.Rpm Spec.Field Spec.LeanIsa LeanPcs.Protocol
-  LeanPcs.Common LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile
-open LeanPcs.Common (RandomPermutationOracles OracleQueryLog PermutationEdges lazyRandomPermutationOracles)
+open Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rpm LeanVM.Parameters LeanVM.Semantics
+  LeanVM.Arithmetization LeanPcs.Protocol Common LeanPcs.Field LeanPcs.Protocol.Compile LeanVM.Protocol.Compile
+  LeanVM.Protocol
+open Common (RandomPermutationOracles OracleQueryLog PermutationEdges lazyRandomPermutationOracles)
 
 /-- `π` and `π⁻¹` alone. -/
 abbrev PermSpec := Common.permutationOracleSpec KeccakState
@@ -225,7 +225,7 @@ noncomputable def afterOpening (logInvRate n : Nat) (commitment : Commitment)
 
 /-- What the extractor and the verifier read of an outcome, its commit log's coins left out. -/
 def ExtractionOutcomeVcv.toInput (z : ExtractionOutcomeVcv) : ExtractionInput × Bool :=
-  (⟨z.shape, z.commitment, permutationQueriesVcv z.commitLog, z.claim, z.proof⟩, z.accepted)
+  (⟨z.shape, z.commitment, LeanVM.permutationQueriesVcv z.commitLog, z.claim, z.proof⟩, z.accepted)
 
 /-- The experiment in the lazy permutation's form: the adversary, its queries recorded, then the
 opening and `afterOpening`, the commit log's coins left out. -/
@@ -233,7 +233,7 @@ noncomputable def lazyExperiment (logInvRate : Nat) (adversary : ExtractionAdver
     ProbComp (ExtractionInput × Bool) :=
   (simulateQ lazyRandomPermutationOracles ((simulateQ Common.loggedOracles adversary).run [])).run
     [] >>= fun p ↦ (simulateQ lazyRandomPermutationOracles p.1.1.opening).run p.2 >>= fun q ↦
-      afterOpening W logInvRate p.1.1.n p.1.1.commitment (permutationQueriesVcv p.1.2) q.1 q.2
+      afterOpening W logInvRate p.1.1.n p.1.1.commitment (LeanVM.permutationQueriesVcv p.1.2) q.1 q.2
 
 /-- **The experiment, its commit log's coins left out**, in the lazy permutation's form. -/
 theorem map_extractionExperimentVcv (logInvRate : Nat) (adversary : ExtractionAdversaryVcv) :
@@ -255,14 +255,14 @@ theorem logged_eq_lazy (logInvRate : Nat) (adversary : ExtractionAdversaryVcv) :
   have hB := logged_run adversary [] []
   rw [permutationQueriesVcv_nil] at hB
   have hB' : (simulateQ loggedRandomPermutationOracles adversary).run ([], []) =
-      (fun p ↦ (p.1.1, p.2, permutationQueriesVcv p.1.2)) <$>
+      (fun p ↦ (p.1.1, p.2, LeanVM.permutationQueriesVcv p.1.2)) <$>
         (simulateQ lazyRandomPermutationOracles ((simulateQ Common.loggedOracles adversary).run
           [])).run [] := by
     rw [hB]
     simp
   rw [lazyExperiment, hB', bind_map_left]
   refine bind_congr fun p ↦ ?_
-  rw [← logged_run_forget p.1.1.opening p.2 (permutationQueriesVcv p.1.2), bind_map_left]
+  rw [← logged_run_forget p.1.1.opening p.2 (LeanVM.permutationQueriesVcv p.1.2), bind_map_left]
 
 theorem twoPhase_eq (logInvRate : Nat) (A : ExtractionAdversaryDet) :
     twoPhase logInvRate A = (simulateQ recordPerm A).run [] >>= fun x ↦
@@ -301,14 +301,14 @@ theorem extractionExperimentVcv_le_det (logInvRate : Nat) (extractor : Transcrip
     {adversary : ExtractionAdversaryVcv} {Q : Nat} (h : adversary.CallsAtMost Q) :
     ∃ A : ExtractionAdversaryDet, A.CallsAtMost Q ∧
       Pr{let z ← extractionExperimentVcv logInvRate adversary}[BreaksExtractionVcv
-          (fun shape commitment log ↦ extractor shape commitment (permutationQueriesVcv log)) z] ≤
+          (fun shape commitment log ↦ extractor shape commitment (LeanVM.permutationQueriesVcv log)) z] ≤
         Pr{let z ← pcsDetRun (twoPhase logInvRate A) W.V}[BreaksDet extractor z] := by
   obtain ⟨A, hA, hle⟩ := exists_det_twoPhase
     (fun n commitment s1 opened s2 ↦ afterOpening W logInvRate n commitment s1.2 opened s2.1)
     (BreaksDet extractor) adversary Q h ([], [])
   refine ⟨A, hA, ?_⟩
   have e : Pr{let z ← extractionExperimentVcv logInvRate adversary}[BreaksExtractionVcv
-      (fun shape commitment log ↦ extractor shape commitment (permutationQueriesVcv log)) z] =
+      (fun shape commitment log ↦ extractor shape commitment (LeanVM.permutationQueriesVcv log)) z] =
       Pr{let z ← ExtractionOutcomeVcv.toInput <$> extractionExperimentVcv logInvRate adversary}[
         BreaksDet extractor z] := by
     rw [prEvent_map]

@@ -1,7 +1,7 @@
 -- New here: a Merkle node's hash is one call, on a block of its children's bytes, never the bus draw's.
 module
 
-public import LeanPcs.Common.Sponge
+public import LeanPcs.Sponge320
 public import Pi1.Complete.Bad.Bus.Unique.Root
 public import LeanPcs.Zk.Lanes320
 
@@ -20,8 +20,8 @@ byte `104` is the padding's `0x02` (**`pairCall_ne_blockOf`**). A digest's bytes
 
 namespace Pi1.Complete.Bad
 
-open LeanPcs.Common LeanPcs Spec.LeanPcs Spec.Keccak Spec.Field LeanPcs.Protocol
-  LeanPcs.Protocol.KeccakHash
+open Common LeanPcs Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol
+open LeanVM.Semantics (KeccakState)
 open LeanPcs.Complete PcsUse.Rate
 
 /-- **A digest's bytes** are its digest part's. -/

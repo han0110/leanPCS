@@ -14,7 +14,7 @@ import Spec.Verifier.Parameters
 /-!
 # The starting claim of the WHIR opening
 
-The verifier is `Spec.Verifier.verifyStackedOpening` / `verifyWhir`
+The verifier is `LeanVM.Protocol.Verifier.verifyStackedOpening` / `verifyWhir`
 (`crates/verifier/src/lib.rs`, `whir.rs`). Its claims on the stack are batched into one weight
 (`batchedBasis`), multilinear when theirs are; the honest prover (`Spec.LeanPcs.Prover.levelsA`) starts
 from its table in the WHIR variable order (`basisTable`) and the stack's (`stackTable`).
@@ -24,8 +24,9 @@ from its table in the WHIR variable order (`basisTable`) and the stack's (`stack
 -/
 
 namespace LeanPcs.Protocol.Whir.Complete
+open LeanVM.Protocol LeanVM.Protocol.Whir LeanVM.Protocol.Whir.Complete
 
-open Spec.Field Spec.Verifier LeanPcs.Protocol.EndToEnd LeanPcs.Protocol.Compile Finset
+open LeanVM.Parameters LeanVM.Protocol.Verifier LeanPcs.Protocol.Compile Finset LeanVM.Protocol.EndToEnd
 
 @[expose] public section
 

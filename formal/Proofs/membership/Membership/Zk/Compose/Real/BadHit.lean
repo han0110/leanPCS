@@ -25,9 +25,10 @@ open Security
 
 namespace Membership.Zk.Compose
 
-open LeanPcs
+open Security.LeanPcs
+open _root_.LeanPcs hiding Statement
 open Spec.LeanPcs hiding verifyWith
-open Spec.Field Spec.LeanIsa LeanPcs.Protocol Spec Spec.Membership
+open LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol Spec Spec.Membership LeanVM.Protocol
 open PcsUse (Always BadSet FreshBad answersOf)
 open Security.Frame (recorded)
 open LeanPcs (PermutationTranscript)

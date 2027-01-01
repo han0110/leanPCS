@@ -14,8 +14,8 @@ import Spec.Verifier.Lib
 import Spec.Verifier.Layout
 public import Spec.Verifier.Keccak
 public import LeanPcs.Protocol.Compile.Spec
-import LeanPcs.ToMathlib.List
-public import LeanPcs.Common.FieldLaws
+import LeanVM.ToMathlib.List
+public import Common.FieldLaws
 
 /-!
 # The prover moves of the verifier
@@ -32,13 +32,15 @@ at most `B` bits (`Moves.grindBits_le`).
 The phase instances: the sumcheck rounds (`moves_sumcheckRoundPoly`, `moves_sumcheck`) and WHIR's
 query positions (`moves_sampleQueriesAux`, `startsSample_sampleQueries`: a level that queries
 starts its positions with a challenge). The only proofs of work are WHIR's query grinds, of
-`grindCap` bits (`Spec.Verifier.Whir.queryGrindingBits`); `G64` is the bound `64`, the cap at which the
+`grindCap` bits (`LeanVM.Parameters.Whir.queryGrindingBits`); `G64` is the bound `64`, the cap at which the
 random-oracle theorem discounts a group.
 -/
 
 namespace LeanPcs.Protocol.EndToEnd.Sound
+open LeanVM.Protocol
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Verifier Spec.Verifier.Compile.VerifierProgram
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Protocol.Verifier
+  LeanVM.Protocol.Compile.VerifierProgram
 
 @[expose] public section
 
@@ -217,7 +219,7 @@ end Moves
 abbrev G64 : ℕ → Prop := (· ≤ 64)
 
 /-- The bits of the protocol's only proofs of work, WHIR's query grinds. -/
-def grindCap : ℕ := Spec.Verifier.Whir.queryGrindingBits
+def grindCap : ℕ := LeanVM.Parameters.Whir.queryGrindingBits
 
 /-- A grind of at most `grindCap` bits is within the bound (`hb` by `decide`). -/
 theorem le_of_le_grindCap {b B : ℕ} (hB : grindCap ≤ B) (hb : b ≤ grindCap) : b ≤ B := hb.trans hB

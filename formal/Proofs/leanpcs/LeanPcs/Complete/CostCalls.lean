@@ -2,7 +2,7 @@ module
 
 public import LeanPcs.Complete.Run
 public import LeanPcs.Protocol.Rpm.CostBase
-public import LeanPcs.Common.QueryCost
+public import Common.QueryCost
 
 /-!
 # The permutation calls of leanPCS's hashes
@@ -16,11 +16,12 @@ Merkle tree: `Calls X N` says `X` makes at most `N` calls.
 
 namespace LeanPcs.Complete
 
-open Spec.LeanPcs Spec.Keccak LeanPcs.Protocol.Rpm Spec.Field LeanPcs.Protocol Spec.Verifier
-  LeanPcs.Protocol.KeccakHash
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover
+open Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rpm LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol
+  LeanVM.Protocol.Verifier
+open LeanVM.Semantics (KeccakState)
+open LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanVM.Protocol.KeccakHash
 open LeanPcs.Protocol (findNonceBelow)
-open Spec.Prover (searchM)
+open LeanVM.Prover (searchM)
 open OracleComp OracleSpec
 
 /-- **A computation makes at most `N` permutation calls**: its weight, a call weighing one. -/
@@ -79,8 +80,8 @@ theorem calls_duplex (sp : Sponge) : Calls (duplex callKeccakF1600 sp) 1 := by
 
 /-- **An absorption makes at most one call.** -/
 theorem calls_absorb (sp : Sponge) (x : E) (tag : ℕ) :
-    Calls (Compile.absorb callKeccakF1600 sp x tag) 1 := by
-  unfold Compile.absorb
+    Calls (LeanVM.Protocol.Compile.absorb callKeccakF1600 sp x tag) 1 := by
+  unfold LeanVM.Protocol.Compile.absorb
   by_cases hc : sp.pending.length = rateScalars
   · simp only [hc, ite_true]
     exact Calls.mono (N := 1 + 0) ((calls_duplex sp).bind fun _ ↦ Calls.pure' _ 0) (by omega)

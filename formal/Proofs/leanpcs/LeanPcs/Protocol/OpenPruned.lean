@@ -8,10 +8,10 @@ module
 
 public import LeanPcs.Protocol.OpenWithHash
 public import Spec.Prover.Run
-import LeanPcs.Protocol.KeccakHash
+import LeanVM.Protocol.KeccakHash
 import LeanPcs.Field
-import LeanPcs.Facts.Lanes
-import LeanPcs.Semantics.Lemmas
+import LeanVM.Facts.Lanes
+import LeanVM.Semantics.Lemmas
 import Mathlib.Logic.Equiv.PartialEquiv
 import Mathlib.Tactic.Continuity
 import Mathlib.Tactic.Ring
@@ -33,12 +33,14 @@ The pieces of a pruned opening that do not depend on the tree's digests (leanPCS
 
 @[expose] public section
 
-open Spec.Verifier.Compile
+open LeanVM.Protocol.Compile
 
 namespace LeanPcs.Protocol.Compile
+open LeanVM.Protocol
 
-open _root_.Spec.Field LeanPcs.Semantics LeanPcs.Protocol.KeccakHash LeanPcs.Facts LeanPcs.Field
-open Spec.Prover (sibling)
+open LeanVM.Parameters LeanVM.Semantics LeanVM.Protocol.KeccakHash
+  LeanVM.Protocol.Verifier LeanPcs.Field
+open LeanVM.Prover (sibling)
 
 /-! ## Bytes read back -/
 

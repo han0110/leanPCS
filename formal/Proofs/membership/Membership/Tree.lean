@@ -42,14 +42,14 @@ open Security
 
 namespace Membership.Tree
 
-open PcsUse LeanPcs LeanPcs.Protocol Spec.Membership
+open PcsUse LeanPcs LeanPcs.Protocol Spec.Membership LeanVM.Protocol
 open Security.Frame (recorded)
 
 /-! ## The statement over a permutation -/
 
 section With
 
-variable {m : Type → Type} [Monad m] (π : Spec.Keccak.KeccakState → m Spec.Keccak.KeccakState)
+variable {m : Type → Type} [Monad m] (π : LeanVM.Semantics.KeccakState → m LeanVM.Semantics.KeccakState)
 
 /-- The path from `node` at level `i` up the siblings `ss`, over `π` (`Witness.root`'s fold). -/
 def pathWith (dirs : Nat) : Nat → List Spec.Bytes → Spec.Bytes → m Spec.Bytes

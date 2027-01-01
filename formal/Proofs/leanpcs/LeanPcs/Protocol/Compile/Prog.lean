@@ -46,13 +46,15 @@ verifier.
   verifier's program the challenge after it is drawn by its own permutation.
 -/
 
-open Spec.Prover Spec.Verifier.Compile
+open LeanVM.Prover LeanVM.Protocol.Compile
 
-namespace Spec.Verifier.Compile.VerifierProgram
+namespace LeanVM.Protocol.Compile.VerifierProgram
 
 @[expose] public section
 
-open Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 
 variable {α β γ : Type}
 
@@ -75,12 +77,14 @@ theorem bind_assoc (p : VerifierProgram α) (f : α → VerifierProgram β) (g :
   | query i ps k ih => simp only [bind, ih]
 
 end
-end Spec.Verifier.Compile.VerifierProgram
+end LeanVM.Protocol.Compile.VerifierProgram
 
 namespace LeanPcs.Protocol.Compile
 @[expose] public section
 
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 
 /-- Digests of `w` words are finite: the uniform distribution of the random oracle ranges over
 them. A proof object only: its element list has `2^(64 w)` entries, and compiled code would build
@@ -93,7 +97,7 @@ noncomputable instance instFintypeDigest (w : ℕ) : Fintype (Vector UInt64 w) :
       right_inv := fun _ ↦ Vector.ext fun _ _ ↦ Vector.getElem_ofFn _ }
 
 /-- Keccak states are finite, as digests are (`2^1600` of them). -/
-noncomputable instance instFintypeKState : Fintype Spec.Keccak.KeccakState :=
+noncomputable instance instFintypeKState : Fintype LeanVM.Semantics.KeccakState :=
   Fintype.ofEquiv (Fin 25 → UInt64)
     { toFun := Vector.ofFn, invFun := fun v i ↦ v[i]
       left_inv := fun _ ↦ funext fun _ ↦ Vector.getElem_ofFn _
@@ -133,12 +137,14 @@ def answer (h : List Ev) (i : ℕ) (positions : List ℕ) : Option (List (List K
 end
 end LeanPcs.Protocol.Compile
 
-namespace Spec.Verifier.Compile.VerifierProgram
+namespace LeanVM.Protocol.Compile.VerifierProgram
 
 @[expose] public section
 
 open LeanPcs.Protocol.Compile
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 
 variable {α : Type}
 
@@ -168,12 +174,14 @@ inductive Reachable (P : VerifierProgram α) : List Ev → Prop where
       answer h i ps = some rows → Reachable P (h ++ [Ev.query rows])
 
 end
-end Spec.Verifier.Compile.VerifierProgram
+end LeanVM.Protocol.Compile.VerifierProgram
 
 namespace LeanPcs.Protocol.Compile
 @[expose] public section
 
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 
 /-! ## Histories -/
 
@@ -186,12 +194,14 @@ theorem commits_append (h h' : List Ev) : commits (h ++ h') = commits h ++ commi
 end
 end LeanPcs.Protocol.Compile
 
-namespace Spec.Verifier.Compile
+namespace LeanVM.Protocol.Compile
 
 @[expose] public section
 
 open LeanPcs.Protocol.Compile
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 
 /-- Following a history in two pieces. -/
 theorem VerifierProgram.after_append {α : Type} :
@@ -212,12 +222,14 @@ theorem VerifierProgram.after_append_single {α : Type} {P p : VerifierProgram �
   rw [VerifierProgram.after_append, ha, Option.bind_some]
 
 end
-end Spec.Verifier.Compile
+end LeanVM.Protocol.Compile
 
 namespace LeanPcs.Protocol.Compile
 @[expose] public section
 
-open _root_.Spec.Field
+open LeanVM.Parameters
+open LeanVM.Protocol.KeccakHash (digestHalves)
+open LeanVM.Protocol.Verifier (eOfNat gen)
 
 /-- A history ends with a prover move (or is empty): the points at which a group of challenges
 can start. -/

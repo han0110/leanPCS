@@ -30,8 +30,8 @@ open Security
 
 namespace Pi2.Sound
 
-open Spec LeanPcs Spec.Field LeanPcs.Protocol LeanPcs.Field
-open Spec.Prover (Word)
+open Spec LeanPcs LeanVM.Parameters LeanPcs.Protocol LeanPcs.Field LeanVM.Protocol
+open LeanVM.Protocol.Compile (Word)
 open PcsUse (leafBytes Always RunIn FwdIn SpSt CapBad FreshBad answersOf)
 open Security.Frame (recorded)
 open LeanPcs (pcsKit)
@@ -341,8 +341,8 @@ theorem always_recorded_commit_facts (shape : Spec.LeanPcs.Shape) (words : Vecto
     intro cm hcm
     simp only [Option.some.injEq] at hcm
     subst hcm
-    have htree : treeOf shape words = some (Spec.Verifier.levelHeight shape.n first.whir,
-        Spec.Prover.stackWordFast shape.n shape.logInvRate words.toArray) := by
+    have htree : treeOf shape words = some (LeanVM.Protocol.Verifier.levelHeight shape.n first.whir,
+        LeanVM.Prover.stackWordFast shape.n shape.logInvRate shape.lanes words.toArray) := by
       simp [treeOf, hl]
     refine ⟨fun A hA ↦ ?_, _, _, htree, ?_⟩
     · simp only [List.append_nil] at hA
@@ -555,7 +555,7 @@ theorem length_leafHeads_le (shape : Spec.LeanPcs.Shape) (words : Vector K (2 ^ 
       obtain ⟨hr, hv⟩ := hfr
       have := hv.2.1
       have := hv.2.2.2
-      simp only [Spec.Verifier.levelHeight, hr]
+      simp only [LeanVM.Protocol.Verifier.levelHeight, hr]
       unfold Spec.LeanPcs.maxVariables at *
       omega
     · cases hl

@@ -1,7 +1,7 @@
 /-
   LeanPcs.Protocol.Rpm.RomRelabel
 
-  Keccak-256 as a sponge kit of the transfer (`keccakKit`), and a cache of `LeanPcs.Common`'s byte
+  Keccak-256 as a sponge kit of the transfer (`keccakKit`), and a cache of `Common`'s byte
   oracles read on lanes (`cmap`).
 -/
 
@@ -9,7 +9,7 @@ module
 
 public import LeanPcs.Protocol.Rpm.Game
 public import LeanPcs.Protocol.Rpm.KitTransfer
-import LeanPcs.Common.RomComm
+import Common.RomComm
 public import LeanPcs.Protocol.WithHash
 
 @[expose] public section
@@ -19,12 +19,15 @@ public import LeanPcs.Protocol.WithHash
 
 * `keccakKit`, `keccakKit_laws`: Keccak-256 as the transfer reads it, a sponge kit on states with a
   digest part of 32 bytes, and its laws.
-* `cmap_inl`, `cmap_inr`: a cache of `LeanPcs.Common`'s two byte oracles read on lanes (`cmap`).
+* `cmap_inl`, `cmap_inr`: a cache of `Common`'s two byte oracles read on lanes (`cmap`).
 -/
 
 namespace LeanPcs.Protocol.Rpm
+open LeanVM.Protocol
 
-open Spec.Keccak LeanPcs.Protocol.Compile Spec.Verifier.Compile
+open LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Compile LeanVM.Protocol.Compile
+open LeanVM.Semantics (KeccakState)
+open LeanVM.Protocol (Digest256)
 open OracleComp OracleSpec
 
 /-! ## Keccak-256 as a kit -/

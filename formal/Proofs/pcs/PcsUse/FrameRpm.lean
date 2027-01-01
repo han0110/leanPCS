@@ -6,7 +6,7 @@ public import PcsUse.Sponge
 /-!
 # The frame's binding in the random-permutation model
 
-`pcs_statement` computed over the model's `π` (`Spec.Frame.pcsStatementWith Security.Rpm.queryPermutation`, as
+`pcs_statement` computed over the model's `π` (`Spec.Frame.pcsStatementWith Rpm.queryPermutation`, as
 `Security.Frame.idealPcsStatement` and membership's PIOP contract compute it) is a function of the
 SHAKE256-320 runs of the transcript (`always_recorded_pcsStatementWith`: each `h40` a run, `H40Run`, the statement
 `StatementRun`). Two statements computed in one game, of different claims, are equal only if the transcript has a
@@ -21,7 +21,7 @@ open Security
 
 namespace PcsUse
 
-open LeanPcs LeanPcs.Protocol LeanPcs.Field
+open LeanPcs LeanPcs.Protocol LeanPcs.Field LeanVM.Parameters LeanVM.Protocol
 open LeanPcs.Protocol.Compile
 open Security.Frame (recorded)
 

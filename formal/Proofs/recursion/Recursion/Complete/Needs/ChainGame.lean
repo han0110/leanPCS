@@ -22,7 +22,8 @@ open Security
 
 namespace Recursion.Complete
 
-open Spec Spec.Pi2 Spec.Field Spec.Keccak
+open Spec Spec.Pi2 LeanVM.Parameters LeanVM.Protocol.KeccakHash
+open LeanVM.Semantics (keccakF1600)
 open PcsUse (Always)
 open Security.Frame (recorded)
 open Security.Recursion

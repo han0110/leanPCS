@@ -7,14 +7,14 @@
 
 module
 
-import LeanPcs.Protocol.Keccak.Linear
+import LeanVM.Protocol.Keccak.Linear
 public import LeanPcs.Protocol.EndToEnd.Complete.Sumcheck
-import LeanPcs.ToMathlib.Finset
-import LeanPcs.Protocol.Verifier.EqKernel
+import LeanVM.ToMathlib.Finset
+import LeanVM.Protocol.Verifier.EqKernel
 import Mathlib.Data.List.GetD
 import Mathlib.Logic.Equiv.PartialEquiv
 import Mathlib.Algebra.CharP.Two
-import LeanPcs.Protocol.Whir.Complete.Tables
+import LeanVM.Protocol.Whir.Complete.Tables
 
 /-!
 # Equality weights
@@ -30,8 +30,9 @@ The verifier's points are lists, the first coordinate the lowest bit of an index
 -/
 
 namespace LeanPcs.Protocol.KeccakGkr
+open LeanVM.Protocol LeanVM.Protocol.KeccakGkr
 
-open Spec.Field Spec.Verifier LeanPcs.Protocol.Verifier Finset
+open LeanVM.Parameters LeanVM.Protocol.Verifier Finset
 
 @[expose] public section
 

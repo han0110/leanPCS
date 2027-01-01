@@ -7,7 +7,7 @@
 module
 
 public import LeanPcs.Field
-import LeanPcs.Protocol.Field
+import LeanVM.Protocol.Field
 public import Spec.Verifier.Transcript
 public import Spec.Verifier.Parameters
 public import Mathlib.Basic.ENNReal.Basic
@@ -22,7 +22,7 @@ Every verifier message's round-by-round error, after the grind before it, is at 
 the follower of a program that may end on a grind must do (`EndToEnd.Sound.Moves`).
 -/
 
-namespace Spec.Verifier.Compile.VerifierProgram
+namespace LeanVM.Protocol.Compile.VerifierProgram
 
 @[expose] public section
 
@@ -42,4 +42,4 @@ theorem StartsSample.mono {R R' : α → Prop} (hR : ∀ a, R a → R' a) :
   | ret a, h => hR a h
 
 end
-end Spec.Verifier.Compile.VerifierProgram
+end LeanVM.Protocol.Compile.VerifierProgram

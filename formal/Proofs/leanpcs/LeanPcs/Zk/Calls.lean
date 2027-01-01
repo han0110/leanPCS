@@ -2,7 +2,7 @@ module
 
 public import LeanPcs.Zk.Transfer
 import LeanPcs.Protocol.OpenWithHash
-import LeanPcs.Protocol.KeccakHash
+import LeanVM.Protocol.KeccakHash
 
 /-!
 # The calls of leanPCS's honest prover in the layout
@@ -30,10 +30,10 @@ open Spec.LeanPcs.Zk
 
 namespace LeanPcs.Zk.Calls
 
-open Spec.LeanPcs Security.LeanPcs Spec.Keccak Spec.Field Spec.LeanIsa LeanPcs.Protocol Spec.Verifier
-  LeanPcs.Protocol.KeccakHash LeanPcs.Common
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover
-open Spec.Prover (Script grindTries)
+open Spec.LeanPcs Security.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization
+  LeanPcs.Protocol LeanVM.Protocol.Verifier Common LeanPcs.Protocol.Compile
+  LeanVM.Protocol.Compile LeanVM.Prover LeanVM.Protocol
+open LeanVM.Prover (Script grindTries)
 open LeanPcs.Protocol (findNonceBelow)
 open OracleComp OracleSpec
 
@@ -180,8 +180,8 @@ theorem duplex_cost (sp : Sponge) : Common.QueryCostAtMost (duplex F sp) w 1 :=
 
 /-- An absorption costs at most one call. -/
 theorem absorb_cost (sp : Sponge) (x : E) (t : Nat) :
-    Common.QueryCostAtMost (Compile.absorb F sp x t) w 1 := by
-  unfold Compile.absorb
+    Common.QueryCostAtMost (LeanVM.Protocol.Compile.absorb F sp x t) w 1 := by
+  unfold LeanVM.Protocol.Compile.absorb
   split
   · exact cost_bind (duplex_cost hc sp) (fun _ ↦ cost_pure _ 0) le_rfl
   · exact cost_bind (cost_pure _ 0) (fun _ ↦ cost_pure _ 0) (Nat.zero_le _)
@@ -201,7 +201,7 @@ theorem absorbNonce_cost (sp : Sponge) (x : E) :
 
 /-- A nonce search costs at most two calls a nonce. -/
 theorem searchM_cost (bits : Nat) (sp : Sponge) : ∀ (start count : Nat),
-    Common.QueryCostAtMost (Spec.Prover.searchM F bits sp start count) w (2 * count)
+    Common.QueryCostAtMost (LeanVM.Prover.searchM F bits sp start count) w (2 * count)
   | _, 0 => cost_pure _ _
   | start, count + 1 => by
     refine cost_bind (absorbNonce_cost hc sp _) (fun r ↦ ?_) (b := 2 * count) (by omega)
@@ -240,7 +240,7 @@ theorem levelsH_cost : ∀ (k : Nat) (level : Array Digest320),
 
 /-- **A Merkle tree of `2^height` leaves of at most `L` words** costs at most
 `2^height (blocks (8 L) + 1)`. -/
-theorem buildTreeH_cost (height L : Nat) (word : Spec.Prover.Word)
+theorem buildTreeH_cost (height L : Nat) (word : LeanVM.Protocol.Compile.Word)
     (hword : ∀ i, (word i).length ≤ L) :
     Common.QueryCostAtMost (Prover.buildTreeH H height word) w
       (2 ^ height * (blocks (8 * L) + 1)) := by
@@ -258,7 +258,7 @@ theorem buildTreeH_cost (height L : Nat) (word : Spec.Prover.Word)
 
 /-- **The claim's seed** costs the blocks of the claim's bytes and one call. -/
 theorem claimSeedWith_cost (shape : Shape) (commitment : Commitment) (claim : PcsClaim shape.n) :
-    Common.QueryCostAtMost (claimSeedWith F shape commitment claim) w
+    Common.QueryCostAtMost (Spec.LeanPcs.claimSeedWith F shape commitment claim) w
       (blocks (66 + 24 * shape.n) + 1) :=
   cost_bind (by
     have := shake256_320With_cost hc (claimBytes shape commitment claim)
@@ -807,13 +807,13 @@ theorem follow {α : Type} [Inhabited α] : ∀ V : VerifierProgram α, WordsLe 
 
 /-- A sumcheck prover commits nothing. -/
 theorem sumcheckBy {σ : Type} (round : σ → List E) (fold : σ → E → σ) :
-    ∀ (modes : List (Option E)) (st : σ), WordsLe L (Spec.Prover.sumcheckBy round fold modes st)
+    ∀ (modes : List (Option E)) (st : σ), WordsLe L (LeanVM.Prover.sumcheckBy round fold modes st)
   | [], _ => trivial
   | _ :: modes, _ => bind (sendList _) fun _ ↦ bind (fun _ ↦ trivial) fun _ ↦
       bind (sumcheckBy round fold modes _) fun _ ↦ trivial
 
 /-- The fold rounds commit nothing. -/
-theorem foldRoundsA (k : Nat) (wt p : Array E) : WordsLe L (Spec.Prover.foldRoundsA k wt p) :=
+theorem foldRoundsA (k : Nat) (wt p : Array E) : WordsLe L (LeanVM.Prover.foldRoundsA k wt p) :=
   bind (sumcheckBy _ _ _ _) fun _ ↦ trivial
 
 /-- The fold rounds with grinds commit nothing. -/
@@ -838,8 +838,8 @@ theorem length_flatMap_triple (f g h : Nat → K) (l : List Nat) :
 
 /-- The words of a later level's leaf are `3 · 2^k`. -/
 theorem levelWordFast_length (κ k R : Nat) (g : Array E) (x : Nat) :
-    (Spec.Prover.levelWordFast κ k R g x).length = 3 * 2 ^ k := by
-  unfold Spec.Prover.levelWordFast Spec.Prover.levelWordFast.levelWordOf
+    (LeanVM.Prover.levelWordFast κ k R g x).length = 3 * 2 ^ k := by
+  unfold LeanVM.Prover.levelWordFast LeanVM.Prover.levelWordFast.levelWordOf
   rw [length_flatMap_triple, List.length_range]
 
 
@@ -996,7 +996,7 @@ instance (levels : List Level) : Decidable (Crude levels) :=
 /-- Whether the ladder of the shape `(n, logInvRate)` is `some` levels, the first among them, that
 are `Crude`. -/
 def checkCrude (n logInvRate : Nat) : Bool :=
-  match ladder n logInvRate with
+  match Spec.LeanPcs.ladder n logInvRate with
   | some (first :: rest) => decide (Crude (first :: rest))
   | _ => false
 
@@ -1007,7 +1007,7 @@ theorem checkCrude_all :
 
 /-- **The levels of a valid shape**: a first level and the others, `Crude`. -/
 theorem ladder_crude {shape : Shape} (h : shape.Valid) :
-    ∃ (first : Level) (rest : List Level), ladder shape.n shape.logInvRate = some (first :: rest) ∧
+    ∃ (first : Level) (rest : List Level), Spec.LeanPcs.ladder shape.n shape.logInvRate = some (first :: rest) ∧
       Crude (first :: rest) := by
   obtain ⟨n, r⟩ := shape
   obtain ⟨h1, h2, h3, h4⟩ := h
@@ -1034,11 +1034,11 @@ theorem levelHeight_le {shape : Shape} (hv : shape.Valid) {first : Level} {rest 
   unfold Spec.LeanPcs.maxVariables at h2
   omega
 
-/-- A leaf of the first level has `64` words. -/
-theorem stackWordFast_length (μ R : Nat) (stack : Array K) (x : Nat) :
-    (Spec.Prover.stackWordFast μ R stack x).length = 64 := by
-  unfold Spec.Prover.stackWordFast Spec.Prover.stackWordFast.stackWordOf
-  simp
+/-- A leaf of the first level has one word for each lane. -/
+theorem stackWordFast_length (μ R lanes : Nat) (stack : Array K) (x : Nat) :
+    (LeanVM.Prover.stackWordFast μ R lanes stack x).length = lanes := by
+  simp only [LeanVM.Prover.stackWordFast, LeanVM.Prover.stackWordFast.stackWordOf, LeanVM.Prover.stackCodes,
+    List.length_map, Array.length_toList, Array.size_ofFn]
 
 section Stopped
 
@@ -1104,7 +1104,7 @@ theorem commitH_cost {shape : Shape} (hv : shape.Valid) (words : Vector K (2 ^ s
   simp only [Prover.commitH, hl]
   have hh := levelHeight_le hv hcr
   refine cost_bind (a := 2 ^ 54 * 5) (b := 0) ((buildTreeH_cost hc _ 64 _
-    (fun x ↦ (stackWordFast_length _ _ _ _).le)).mono ?_) (fun _ ↦ cost_pure _ 0) le_rfl
+    (fun x ↦ (stackWordFast_length _ _ _ _ _).le)).mono ?_) (fun _ ↦ cost_pure _ 0) le_rfl
   have : 2 ^ levelHeight shape.n first.whir ≤ 2 ^ 54 := Nat.pow_le_pow_right (by norm_num) hh
   have h5 : blocks (8 * 64) + 1 = 5 := by decide
   rw [h5]
@@ -1175,7 +1175,7 @@ theorem verifyFoldsH_cost {shape : Shape} (hv : shape.Valid) (commitment : Commi
   · intro r hr
     obtain rfl := List.mem_singleton.1 hr
     refine ⟨levelHeight_le hv hcr, ?_⟩
-    unfold Shape.lanes Spec.Verifier.Whir.initialFold
+    unfold Shape.lanes LeanPcs.lanes LeanVM.Parameters.Whir.initialFold
     norm_num
   · split
     · exact cost_pure _ _
@@ -1208,7 +1208,7 @@ end LeanPcs.Zk.Calls
 namespace LeanPcs.Zk
 
 open LeanPcs.Zk.Calls
-open Spec.Prover (grindTries)
+open LeanVM.Prover (grindTries)
 
 /-- **The costs of `ZSpec`'s oracles**: the tree hash costs the blocks of its padded message, a
 permutation call one. -/

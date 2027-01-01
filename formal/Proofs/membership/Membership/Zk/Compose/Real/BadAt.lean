@@ -27,7 +27,10 @@ open Security
 
 namespace Membership.Zk.Compose
 
-open OracleComp OracleSpec LeanPcs Spec.LeanPcs Spec.Field Spec.LeanIsa LeanPcs.Protocol Spec Spec.Membership
+open OracleComp OracleSpec Spec.LeanPcs LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol Spec
+  LeanVM.Protocol
+  Spec.Membership Security.LeanPcs
+open _root_.LeanPcs hiding Statement
 open PcsUse (Always FwdAgree mem_commitQueries_append_left mem_commitQueries_append_right)
 open Security.Frame (recorded)
 open LeanPcs (PermutationTranscript)

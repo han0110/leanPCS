@@ -2,19 +2,19 @@ module
 
 import Spec.Prover.Script
 import LeanPcs.Protocol.EndToEnd.Complete.Sumcheck
-import LeanPcs.WhirProver.Mle
+import LeanVM.Prover.Mle
 public import Spec.Prover.Mle
 public import Spec.Prover.Witness
-public import LeanPcs.MulN
-public import LeanPcs.Protocol.Keccak.Linear
+public import LeanVM.Parameters.MulN
+public import LeanVM.Protocol.Keccak.Linear
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import LeanPcs.Protocol.Keccak.Multilinear
 public import LeanPcs.Protocol.Compile.SpecRules.Leaves
-public import LeanPcs.Protocol.FieldOracle
+public import LeanVM.Protocol.FieldOracle
 public import Spec.Verifier.Keccak
-import LeanPcs.ToMathlib.Finset
-import LeanPcs.ToMathlib.List
+import LeanVM.ToMathlib.Finset
+import LeanVM.ToMathlib.List
 public import Spec.Prover.Run
 public import LeanPcs.Protocol.WithHash
 
@@ -25,12 +25,13 @@ public import LeanPcs.Protocol.WithHash
 -/
 
 namespace LeanPcs.WhirProver.KeccakGkr
+open LeanVM.Prover
 
 @[expose] public section
 
 section
 
-open Spec.Field Spec.Verifier LeanPcs.Protocol.KeccakGkr Finset
+open LeanVM.Parameters LeanVM.Protocol.Verifier LeanPcs.Protocol.KeccakGkr Finset LeanVM.Protocol.KeccakGkr
 
 variable {P : ℕ} {col' col : ℕ → K}
 

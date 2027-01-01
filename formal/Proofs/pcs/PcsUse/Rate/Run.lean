@@ -27,9 +27,10 @@ open Security
 
 namespace PcsUse.Rate
 
-open LeanPcs Spec.Keccak LeanPcs.Protocol.Rpm LeanPcs.Protocol LeanPcs.Protocol.KeccakHash
-  LeanPcs.Field
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile
+open LeanPcs LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rpm LeanPcs.Protocol LeanVM.Protocol
+  LeanPcs.Field LeanVM.Parameters
+open LeanVM.Semantics (KeccakState)
+open LeanPcs.Protocol.Compile LeanVM.Protocol.Compile
 open PcsUse (SimSt SpSt SpQuery SimLog RunIn FwdIn Always)
 open Security.Frame (recorded)
 
@@ -67,7 +68,7 @@ theorem take_flatMap_wordBytes : ∀ (L : List UInt64) (k : ℕ),
 /-- The rate bytes of a state on lanes: the first 136 bytes of its lanes. -/
 theorem rateBytes_eq_take (s : KeccakState) :
     Spec.rateBytes s = (s.toList.flatMap wordBytes).take 136 := by
-  have hmap : (List.range 17).map (F1600.lane s) = s.toList.take 17 := by
+  have hmap : (List.range 17).map (LeanVM.Semantics.Keccak.lane s) = s.toList.take 17 := by
     refine List.ext_getElem (by simp) fun i h1 h2 ↦ ?_
     simp only [List.length_map, List.length_range] at h1
     rw [List.getElem_map, List.getElem_range, List.getElem_take, Vector.getElem_toList,

@@ -1,8 +1,8 @@
 module
 
 public import LeanPcs.Zk.Hybrids
-public import LeanPcs.Common.Keccak
-public import LeanPcs.Common.TwoHash.Indiff.Support
+public import LeanPcs.Sponge320
+public import Common.TwoHash.Indiff.Support
 
 /-!
 # The oracles of the Merkle-lazy game, a call at a time
@@ -28,8 +28,9 @@ the forward calls of `π` and the coins, is `LeanPcs.Zk.Masked.Step.LazyRun`'s.
 
 namespace LeanPcs.Zk
 
-open Spec.LeanPcs Spec.Keccak Spec.Field Spec.LeanIsa LeanPcs.Protocol LeanPcs.Common
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Verifier
+open Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol
+  LeanVM.Protocol
+  Common LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Protocol.Verifier
 open OracleComp OracleSpec
 open scoped ENNReal
 

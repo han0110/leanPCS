@@ -7,11 +7,11 @@
 
 module
 
-public import LeanPcs.Common.FieldLaws
+public import Common.FieldLaws
 public import Spec.Verifier.Lib
 public import LeanPcs.Protocol.HashKit
-public import Security.Rpm
-public import LeanPcs.Protocol.ExperimentVcv
+public import Security.Model
+public import LeanVM.Protocol.ExperimentVcv
 
 /-!
 # A hash of their own
@@ -28,8 +28,12 @@ replace the answers to the two calls.
 @[expose] public section
 
 namespace LeanPcs.Protocol
+open LeanVM.Protocol
 
-open Spec.Field Spec.Keccak Spec.LeanIsa LeanPcs.Common LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanVM.Semantics LeanVM.Arithmetization Common
+  LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover
+open LeanVM (decEqFinFunction bitLength log2Ceil bytecodeWords)
+open LeanVM.Protocol (Digest256)
 
 section Run
 
@@ -45,10 +49,13 @@ end LeanPcs.Protocol
 
 namespace LeanPcs
 
-open Spec.Keccak Spec.LeanIsa LeanPcs.Protocol
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile LeanPcs.Common
+open LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol
+  LeanVM.Protocol
+open LeanVM (decEqFinFunction bitLength log2Ceil bytecodeWords)
+open LeanVM.Protocol (Digest256)
+open LeanPcs.Protocol.Compile LeanVM.Protocol.Compile Common
 open OracleComp OracleSpec
-open LeanPcs.Common (permutationOracleSpec PermutationEdges)
+open Common (permutationOracleSpec PermutationEdges)
 open scoped ENNReal
 
 /-! ### The oracle calls -/
@@ -86,7 +93,7 @@ def Protocol.Compile.HashKit.callHash {dw : ℕ} (kit : HashKit dw) (x : Bytes) 
 /-! ### The random permutation -/
 
 /-- `π x`: a forward query to the lazily sampled uniform permutation
-(`LeanPcs.Common.lazyRandomPermutation`), whose state is the edges `(x, π x)` fixed so far, newest first.
+(`Common.lazyRandomPermutation`), whose state is the edges `(x, π x)` fixed so far, newest first.
 The model's oracle is `permutationOracleSpec KeccakState`: `π` and `π⁻¹` on Keccak states, a query
 `.forward x` or `.inverse y`. -/
 noncomputable def lazyPermutationForward (x : KeccakState) :

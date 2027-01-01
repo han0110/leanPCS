@@ -26,7 +26,7 @@ open PcsUse.TranscriptChain (ChainRun stateOf chalOf always_recorded_chainStateW
 open PcsUse.Chain (always_true)
 open PcsUse.Rate (RateAns rateOf chalAtRate)
 
-open Spec Spec.Membership Spec.Field LeanPcs.Protocol
+open Spec Spec.Membership LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol
 open Security.Frame (recorded)
 open PcsUse (Always mem_commitQueries_append_left mem_commitQueries_append_right)
 open LeanPcs (PermutationTranscript)

@@ -9,8 +9,8 @@
 module
 
 public import LeanPcs.Protocol.Rpm.Kit
-public import LeanPcs.Protocol.Errors
-import LeanPcs.Common.RomComm
+public import LeanVM.Protocol.Errors
+import Common.RomComm
 import VCVio.EvalDist.Monad.Basic
 
 @[expose] public section
@@ -27,16 +27,18 @@ For a kit `K` with its laws (`SpongeKit.Laws`) and a lawful padding:
 * `detRun_le_rom`: for a deterministic adversary `A` of `π` and `π⁻¹` and a computation `V` over
   the calls that follows the duplex discipline (`DuplexVm`), every event of `K.detRun A V` has at
   most the probability of the same event for some adversary of the two random oracles of as many
-  queries, plus `rpmError (Q + QV)`;
-* `rpm_le_rom`, `rom_le_rpm`: an honest computation's events have probabilities within `rpmError`
+  queries, plus `LeanVM.rpmError (Q + QV)`;
+* `rpm_le_rom`, `rom_le_rpm`: an honest computation's events have probabilities within `LeanVM.rpmError`
   in the two models;
 * `K.evaluations`: the hash evaluations a transcript of permutation queries holds, which are the
   hash answers the random oracle cached for the transfer's adversary (`evaluations_eq_cache`).
 -/
 
 namespace LeanPcs.Protocol.Rpm
+open LeanVM.Protocol
 
-open Spec.Field Spec.Keccak Spec.LeanIsa LeanPcs.Protocol.Compile Spec.Verifier.Compile
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol.Compile
+  LeanVM.Protocol.Compile
 open OracleComp OracleSpec
 open scoped ENNReal
 
@@ -84,7 +86,7 @@ theorem admissible_state (hK : K.Laws) {hist : List KeccakState} {x : KeccakStat
 
 /-- **The discipline on lanes is the discipline on split states**: a computation over the calls
 whose permutation calls follow the duplex discipline on lanes, read on split states, follows
-`LeanPcs.Common`'s duplex discipline. -/
+`Common`'s duplex discipline. -/
 theorem duplex_toRHF (hK : K.Laws) (V : OracleComp (CallsOf D) β) (hist : List KeccakState)
     (hV : DuplexVm V hist) :
     Common.Duplex K.iv K.NF (simulateQ K.toRHF V) (hist.map K.state) := by
@@ -125,10 +127,10 @@ def blocks : (CallsOf D).Domain → ℕ
   | .inl x => (K.pad.pad x).length
   | .inr _ => 1
 
-/-- The cost of the game's queries (`LeanPcs.Common.queryCost2`). -/
+/-- The cost of the game's queries (`Common.queryCost2`). -/
 abbrev gameCost : (D2SpecOf Dg E).Domain → ℕ := Common.queryCost2 (Dg := Dg) K.pad
 
-/-- The cost of the adversary's queries (`LeanPcs.Common.queryCost`). -/
+/-- The cost of the adversary's queries (`Common.queryCost`). -/
 abbrev advCost : (RSpecOf Dg E).Domain → ℕ :=
   Common.queryCost (Dg := Dg) (St := Common.SpState Dg E Common.KCap) K.pad
 
@@ -340,8 +342,8 @@ variable [DecidablePred K.NF]
 
 /-- **The transfer's game in the random-oracle model**: every event of `K.detRun A V` has at most
 the probability of the same event in the transfer's random-oracle game (the adversary with the
-indifferentiability simulator against `LeanPcs.Common`'s two random oracles, then the computation), plus
-`rpmError (Q + QV)`. -/
+indifferentiability simulator against `Common`'s two random oracles, then the computation), plus
+`LeanVM.rpmError (Q + QV)`. -/
 theorem detRun_le_romGame (hK : K.Laws)
     (A : OracleComp (Common.permutationOracleSpec KeccakState) α)
     (V : α → OracleComp (CallsOf D) β) (hV : ∀ a, DuplexVm (V a) []) {Q QV : ℕ}
@@ -351,7 +353,7 @@ theorem detRun_le_romGame (hK : K.Laws)
       Pr{let z ← (simulateQ (HFSOf Dg E).romImpl
           (Common.advS2 K.pad K.iv (K.advRG A))).run ∅ >>= fun p ↦
             (simulateQ (HFSOf Dg E).romImpl (K.postG V p.1)).run' p.2}[Ev z] +
-        rpmError (Q + QV) := by
+        LeanVM.rpmError (Q + QV) := by
   rw [(K.detRun_evalDistEq A V).prEvent_eq, gameG]
   obtain ⟨h1, -⟩ := Common.transfer2_pow508 K.pad K.iv K.NF hK.final K.card_state
     Common.card_kCap (pure ()) (fun _ ↦ K.advRG A) (fun _ z ↦ K.postG V z)
@@ -364,7 +366,7 @@ theorem detRun_le_romGame (hK : K.Laws)
 `A` of at most `Q` queries to `π` and `π⁻¹`, and a computation `V` over the calls that follows the
 duplex discipline with at most `QV` permutation calls, every event of `K.detRun A V` has
 probability at most that of the random-oracle experiment of some adversary `A'` of at most `Q`
-queries to the two random oracles, plus `rpmError (Q + QV)`. -/
+queries to the two random oracles, plus `LeanVM.rpmError (Q + QV)`. -/
 theorem detRun_le_rom (hK : K.Laws) (A : OracleComp (Common.permutationOracleSpec KeccakState) α)
     (V : α → OracleComp (CallsOf D) β) (hV : ∀ a, DuplexVm (V a) []) {Q QV : ℕ}
     (hA : A.IsTotalQueryBound Q) (hVw : ∀ a, Common.QueryCostAtMost (V a) K.blocks QV)
@@ -372,7 +374,7 @@ theorem detRun_le_rom (hK : K.Laws) (A : OracleComp (Common.permutationOracleSpe
     ∃ A' : OracleComp (CallsOf D) α, A'.IsTotalQueryBound Q ∧
       Pr{let z ← K.detRun A V}[Ev z] ≤
         Pr{let z ← (simulateQ (CallsOf D).randomOracle A').run ∅ >>= romStepOf V}[Ev z] +
-          rpmError (Q + QV) := by
+          LeanVM.rpmError (Q + QV) := by
   obtain ⟨A', hA', hle⟩ := exists_det_ro (romStepOf V) Ev (K.romAdvG A) Q
     (K.isWeightBound_romAdvG hA) ∅
   refine ⟨A', hA', ?_⟩
@@ -413,7 +415,7 @@ theorem entryOf_entryTo (e : Common.PermutationQuery KeccakState × KeccakState)
 
 /-- **The hash evaluations a transcript of permutation queries holds**: the inputs whose whole
 padded sponge path the transcript contains as a chain of forward queries from the initial state
-(`LeanPcs.Common.pathsOf`, on the transcript read on split states), each with the digest of the path's
+(`Common.pathsOf`, on the transcript read on split states), each with the digest of the path's
 last answer. -/
 def evaluations (T : PermutationTranscript) : List (Bytes × D) :=
   (Common.pathsOf K.pad K.iv (T.map K.entryTo)).map fun p ↦ (p.1, K.digest.symm p.2)

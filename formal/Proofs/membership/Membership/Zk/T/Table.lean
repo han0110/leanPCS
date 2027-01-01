@@ -18,7 +18,7 @@ import Base.Facts
 
 namespace Membership.Zk.T
 
-open Spec.Field LeanPcs.Protocol.Whir LeanPcs LeanPcs.Zk LeanPcs.ZkAlg Membership.Zk.W
+open LeanVM.Parameters LeanPcs.Protocol.Whir LeanPcs LeanPcs.Zk LeanPcs.ZkAlg Membership.Zk.W LeanVM.Protocol.Whir
 open Base.Ntt (bitsOf)
 open Spec.Membership LeanPcs.Zk.Masked
 

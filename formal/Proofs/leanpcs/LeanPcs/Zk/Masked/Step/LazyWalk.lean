@@ -3,7 +3,7 @@ module
 public import LeanPcs.Zk.Step.LazyWalk
 public import LeanPcs.Zk.Masked.Step.LazyTrees
 public import LeanPcs.Zk.Masked.Step.MerkleWalk
-import LeanPcs.Protocol.KeccakHash
+import LeanVM.Protocol.KeccakHash
 
 /-!
 # The Merkle-lazy run of a script that follows the verifier's program
@@ -30,12 +30,14 @@ variable {L : ZkLayout}
 open LeanPcs.Natural (absorb_natural squeeze_natural absorbNonce_natural
   findNonceBelow_natural claimSeedWith_natural)
 
-open Spec.LeanPcs Spec.Keccak Spec.Field Spec.LeanIsa LeanPcs.Protocol LeanPcs.Protocol.KeccakHash
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover Spec.Verifier
+open Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Protocol
+  LeanVM.Protocol
+  LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Protocol.Verifier
+open LeanVM.Prover hiding Tree Tree.root Tree.openingBytes levelsM buildTreeM runFrom
 open LeanPcs.Protocol.Whir.Complete (Follows Commits answerOf)
 open LeanPcs.Protocol.EndToEnd.Sound (Moves moves_sumcheckRoundPoly moves_sumcheck
   moves_sampleQueriesAux)
-open Spec.Prover (Script)
+open LeanVM.Prover (Script)
 open LeanPcs.Protocol (findNonceBelow)
 open Spec.LeanPcs.Prover LeanPcs.Prover
 open OracleComp OracleSpec
@@ -136,9 +138,9 @@ theorem isHP_findNonceBelow (bits : ℕ) (sp : Sponge) (fuel : ℕ) :
 
 /-- The seed of an opening calls the permutation only. -/
 theorem isHP_claimSeed (shape : Shape) (commitment : Commitment) (claim : PcsClaim shape.n) :
-    IsHP (claimSeedWith lazyOps.perm shape commitment claim)
-      fun _ π ↦ claimSeedWith (M := Id) π shape commitment claim :=
-  ⟨claimSeedWith hpPerm shape commitment claim, by
+    IsHP (Spec.LeanPcs.claimSeedWith lazyOps.perm shape commitment claim)
+      fun _ π ↦ Spec.LeanPcs.claimSeedWith (M := Id) π shape commitment claim :=
+  ⟨Spec.LeanPcs.claimSeedWith hpPerm shape commitment claim, by
     rw [lazyOps_perm_hp]
     exact (claimSeedWith_natural (fun X ↦ hpGame X) hpGame_pure hpGame_bind hpPerm shape
       commitment claim).symm,

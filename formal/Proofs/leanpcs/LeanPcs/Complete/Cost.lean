@@ -30,10 +30,11 @@ Worst-case counts of the permutation calls, over the two calls of the random-ora
 
 namespace LeanPcs.Complete
 
-open Spec.LeanPcs Spec.Keccak LeanPcs.Protocol.Rpm Spec.Field LeanPcs.Protocol Spec.Verifier
-  LeanPcs.Protocol.KeccakHash
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover
-open Spec.Prover (Script)
+open Spec.LeanPcs LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rpm LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol
+  LeanVM.Protocol.Verifier
+open LeanVM.Semantics (KeccakState)
+open LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanVM.Protocol.KeccakHash
+open LeanVM.Prover (Script)
 open OracleComp OracleSpec
 
 /-! ## The verifier's program -/
@@ -41,7 +42,7 @@ open OracleComp OracleSpec
 /-- **The cost of `verifyWhir` on a valid shape**: at most `2^20` quarters of a query, its
 commitments of height at most `36` and rows of at most `96` words. -/
 theorem costLE_verifyWhir {shape : Shape} (hs : shape.Valid) {levels : List Level}
-    (hl : ladder shape.n shape.logInvRate = some levels) (point : List E) (value : E) :
+    (hl : Spec.LeanPcs.ladder shape.n shape.logInvRate = some levels) (point : List E) (value : E) :
     RCostLE 96 36 (Spec.LeanPcs.verifyWhir levels shape.n point value) (2 ^ 20) := by
   have hc := pcsCheck_of_valid hs
   unfold pcsCheck at hc
@@ -191,9 +192,9 @@ theorem qc_commit (shape : Shape) (words : Vector K (2 ^ shape.n)) :
       rw [hf, hr, hlb]
       omega
     have hT := calls_buildTree (levelHeight shape.n first.whir) 64
-      (Spec.Prover.stackWordFast shape.n shape.logInvRate words.toArray) (by
+      (LeanVM.Prover.stackWordFast shape.n shape.logInvRate 64 words.toArray) (by
         intro x
-        simp [Spec.Prover.stackWordFast, Spec.Prover.stackWordFast.stackWordOf])
+        simp [LeanVM.Prover.stackWordFast, LeanVM.Prover.stackWordFast.stackWordOf, LeanVM.Prover.stackCodes])
     have hp : 2 ^ levelHeight shape.n first.whir ≤ 2 ^ 30 := Nat.pow_le_pow_right (by norm_num) hh
     have hn : shape.n ≤ 32 := hv.2.1
     refine Calls.mono (N := (2 ^ levelHeight shape.n first.whir * (8 * 64 / 136 + 1) +
@@ -201,8 +202,8 @@ theorem qc_commit (shape : Shape) (words : Vector K (2 ^ shape.n)) :
       (hT.bind fun tree ↦ Calls.pure' _ 0) ?_
     norm_num
     omega
-  · have : ladder shape.n shape.logInvRate = none := by
-      unfold ladder
+  · have : Spec.LeanPcs.ladder shape.n shape.logInvRate = none := by
+      unfold Spec.LeanPcs.ladder
       exact ite_eq_right_iff.mpr (fun h ↦ absurd h hv)
     rw [this]
     exact Calls.pure' _ _
@@ -233,8 +234,8 @@ theorem qc_proveLog {shape : Shape} (committed : Prover.Committed shape)
             (costLE_verifyWhir hv hl point.toList _)
             (wordsLE_proveWhir 36 _ _ _ _ hc.1.1)).bind fun _ ↦ Calls.pure' _ 0) ?_
     omega
-  · have : ladder shape.n shape.logInvRate = none := by
-      unfold ladder
+  · have : Spec.LeanPcs.ladder shape.n shape.logInvRate = none := by
+      unfold Spec.LeanPcs.ladder
       exact ite_eq_right_iff.mpr (fun h ↦ absurd h hv)
     rw [this]
     exact Calls.pure' _ _

@@ -1,6 +1,6 @@
 module
 
-public import LeanPcs.Protocol.KeccakHash
+public import LeanVM.Protocol.KeccakHash
 public import LeanPcs.Protocol.Compile.Rom.Extract
 
 /-!
@@ -14,9 +14,10 @@ and charges each record a term. In order:
 -/
 
 
-open Spec.Verifier.Compile Spec.Prover
+open LeanVM.Protocol.Compile LeanVM.Prover
 
 namespace LeanPcs.Protocol.Compile.Rom
+open LeanVM.Protocol
 
 @[expose] public section
 
@@ -82,7 +83,12 @@ agreement with the compiled verifier's run is proved, under no failure, in
 
 section
 
-open _root_.Spec.Field Spec.Keccak LeanPcs.Protocol.Rom LeanPcs.Field
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rom LeanPcs.Field LeanVM.Protocol.Rom
+open LeanVM.Protocol.Verifier (eOfNat gen)
+open LeanVM (decEqFinFunction bitLength log2Ceil)
+open LeanVM.Parameters (keccakRC keccakRho keccakPi)
+open LeanVM.Semantics (KeccakState keccakF1600)
+open LeanVM.Protocol (Digest256)
 
 /-! ### Histories -/
 
@@ -630,7 +636,12 @@ record's average and the failure terms are in `LeanPcs.Protocol.Compile.Rom.Step
 
 section
 
-open _root_.Spec.Field Spec.Keccak LeanPcs.Protocol.Rom LeanPcs.Field
+open LeanVM.Parameters LeanVM.Protocol.KeccakHash LeanPcs.Protocol.Rom LeanPcs.Field LeanVM.Protocol.Rom
+open LeanVM.Protocol.Verifier (eOfNat gen)
+open LeanVM (decEqFinFunction bitLength log2Ceil)
+open LeanVM.Parameters (keccakRC keccakRho keccakPi)
+open LeanVM.Semantics (KeccakState keccakF1600)
+open LeanVM.Protocol (Digest256)
 open scoped ENNReal
 
 /- The enumerations of the digests and of `KeccakState` must never be unfolded by unification. -/
@@ -964,7 +975,7 @@ variable (D : List Ev → Prop)
 of `b` bits passed on the permutation's third lane after a nonce. -/
 noncomputable def powF : Option (ℕ × E) → KeccakState → ℝ≥0∞
   | none, _ => 1
-  | some (b, _), u => ind (powOk b (F1600.lane u 3) = true)
+  | some (b, _), u => ind (powOk b (LeanVM.Semantics.Keccak.lane u 3) = true)
 
 /-- The group value of a state record: after the seed the group's first squeeze is a later
 permutation (`gv`); after a proof of work it is the state's own challenge (`gv1`). -/

@@ -8,10 +8,10 @@
 module
 
 public import LeanPcs.Protocol.EndToEnd.Complete.Sumcheck
-import LeanPcs.Protocol.Whir.Complete.Tables
-import LeanPcs.ToMathlib.Finset
-import LeanPcs.ToMathlib.List
-public import LeanPcs.Protocol.EndToEnd.Claims
+import LeanVM.Protocol.Whir.Complete.Tables
+import LeanVM.ToMathlib.Finset
+import LeanVM.ToMathlib.List
+public import LeanVM.Protocol.EndToEnd.Claims
 import Mathlib.Algebra.CharP.Two
 import Mathlib.Tactic.LinearCombination
 
@@ -25,11 +25,11 @@ import Mathlib.Tactic.LinearCombination
 -/
 
 namespace LeanPcs.Protocol.EndToEnd.Complete
+open LeanVM.Protocol LeanVM.Protocol.EndToEnd
 
-open Spec.Prover (Script)
 
-open Spec.Field LeanPcs.Protocol.Compile Spec.Verifier
-open LeanPcs.Protocol.Whir.Complete Finset
+open LeanVM.Parameters LeanPcs.Protocol.Compile LeanVM.Protocol.Verifier
+open LeanPcs.Protocol.Whir.Complete Finset LeanVM.Protocol.Whir.Complete
 
 @[expose] public section
 

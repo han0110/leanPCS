@@ -28,8 +28,9 @@ program of the certificate reads the statement first.
 
 namespace LeanPcs
 
-open Spec.LeanPcs Spec.Field LeanPcs.Protocol Spec.Verifier LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover
-open LeanPcs.Protocol.Whir.Sound LeanPcs.Protocol.EndToEnd Spec.Verifier.Compile.VerifierProgram
+open Spec.LeanPcs LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol.Verifier LeanPcs.Protocol.Compile LeanVM.Protocol
+  LeanVM.Protocol.Compile LeanVM.Prover LeanPcs.Protocol.Whir.Sound
+  LeanVM.Protocol.Compile.VerifierProgram LeanVM.Protocol.Whir.Sound LeanVM.Protocol.EndToEnd
 
 @[expose] public section
 
@@ -56,7 +57,7 @@ def pcsProgramOn (levels : List Level) : VerifierProgram Bool :=
 
 /-- **The program of an opening at a shape**, on the levels of its ladder. -/
 def pcsProgramI : VerifierProgram Bool :=
-  pcsProgramOn shape ((ladder shape.n shape.logInvRate).getD [])
+  pcsProgramOn shape ((Spec.LeanPcs.ladder shape.n shape.logInvRate).getD [])
 
 /-- **The root history of a statement**: the commitment of the word `W₀`, then the statement's
 scalars. -/
@@ -184,7 +185,7 @@ open Classical in
 variable (shape) in
 /-- **The opening after the statement**: it returns only where the static condition holds. -/
 noncomputable def bodySpec (hv : shape.Valid) {levels : List Level}
-    (hc : ladder shape.n shape.logInvRate = some levels) (r : List E × E) :
+    (hc : Spec.LeanPcs.ladder shape.n shape.logInvRate = some levels) (r : List E × E) :
     Spec (verifyWhirG levels shape.n r.1 r.2) (fun h ↦ RootAt shape r h)
       (fun _ h ↦ False ∨ StaticG shape h) pcsEps 0 0 :=
   if hl : r.1.length = shape.n then
@@ -212,7 +213,7 @@ variable (shape) in
 every group at most `pcsEps` after its grind, and an accepting return satisfies the static
 condition. -/
 noncomputable def pcsSpecOn (hv : shape.Valid) {levels : List Level}
-    (hc : ladder shape.n shape.logInvRate = some levels) :
+    (hc : Spec.LeanPcs.ladder shape.n shape.logInvRate = some levels) :
     Spec (pcsProgramOn shape levels) (fun h ↦ h = [])
       (fun b h ↦ b = false ∨ StaticG shape h) pcsEps 0 0 :=
   (rootReadsSpec shape zero_le).bind fun r ↦
@@ -222,7 +223,7 @@ noncomputable def pcsSpecOn (hv : shape.Valid) {levels : List Level}
 
 /-- The program of a valid shape is the program on its levels. -/
 theorem pcsProgramI_eq {levels : List Level}
-    (hc : ladder shape.n shape.logInvRate = some levels) :
+    (hc : Spec.LeanPcs.ladder shape.n shape.logInvRate = some levels) :
     pcsProgramOn shape levels = pcsProgramI shape := by
   rw [pcsProgramI, hc]
   rfl

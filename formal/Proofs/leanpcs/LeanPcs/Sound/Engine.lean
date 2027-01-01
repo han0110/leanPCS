@@ -25,10 +25,10 @@ open OracleComp OracleSpec
 
 namespace LeanPcs
 
-open Spec.LeanPcs Spec.Field LeanPcs.Protocol
-open LeanPcs.Protocol.Rpm LeanPcs.Protocol.EndToEnd
-open LeanPcs.Protocol.Compile Spec.Verifier.Compile Spec.Prover LeanPcs.Protocol.Compile.Rom LeanPcs.Sound
-  LeanPcs.Protocol.Rom
+open Spec.LeanPcs LeanVM.Parameters LeanPcs.Protocol LeanVM.Protocol
+open LeanPcs.Protocol.Rpm LeanPcs.Protocol.EndToEnd LeanVM.Protocol.EndToEnd
+open LeanPcs.Protocol.Compile LeanVM.Protocol.Compile LeanVM.Prover LeanPcs.Protocol.Compile.Rom LeanPcs.Sound
+  LeanPcs.Protocol.Rom LeanVM.Protocol.Rom
 
 /-! ## The event -/
 
@@ -87,7 +87,7 @@ theorem rootH_pcsSeeds_of_not_valid (hv : ¬ Shape.Valid ⟨x.n, R⟩) :
 statement's claim on the levels of the shape. -/
 theorem after_rootH_pcsSeeds (hv : Shape.Valid ⟨x.n, R⟩) :
     (pcsAnyProgram R).after ((pcsSeeds R).rootH x H) =
-      some ((verifyWhirG ((ladder x.n R).getD []) x.n x.claim.point.toList x.claim.value).bind
+      some ((verifyWhirG ((Spec.LeanPcs.ladder x.n R).getD []) x.n x.claim.point.toList x.claim.value).bind
         fun _ ↦ VerifierProgram.ret true) := by
   rw [rootH_pcsSeeds R x H hv]
   show (pcsProgramI (shapeOf R (nScalar x.n))).after _ = _
@@ -139,8 +139,8 @@ theorem acceptsGen_pcs
   obtain ⟨hist, hx⟩ := xrunC_of_verifyWhir hrun ((pcsSeeds R).rootH x (kit.hashAt ℓ))
   refine ⟨seed, s, (pcsSeeds R).rootH x (kit.hashAt ℓ) ++ hist,
     (pcsSeed_run _ _ R x).trans hseed, ?_⟩
-  have hlev : (ladder x.n R).getD [] = first :: rest := by
-    rw [show ladder x.n R = some (first :: rest) from hl]
+  have hlev : (Spec.LeanPcs.ladder x.n R).getD [] = first :: rest := by
+    rw [show Spec.LeanPcs.ladder x.n R = some (first :: rest) from hl]
     rfl
   rw [nodeAt, after_rootH_pcsSeeds R x _ hv, Option.getD_some, pre_pcsSeeds R x hv, hlev]
   exact hx

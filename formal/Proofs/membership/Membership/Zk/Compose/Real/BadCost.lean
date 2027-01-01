@@ -26,10 +26,12 @@ namespace Membership.Zk.Compose
 
 open Security.Membership (proofCalls)
 
-open LeanPcs Spec.LeanPcs Spec.Field Spec.LeanIsa LeanPcs.Zk.Masked Spec.Membership
+open Spec.LeanPcs LeanVM.Parameters LeanVM.Semantics LeanVM.Arithmetization LeanPcs.Zk.Masked Spec.Membership
+  Security.LeanPcs
+open _root_.LeanPcs hiding Statement
 open LeanPcs.Zk (chain openCost)
 open LeanPcs.Zk.Masked.Calls (commitCost openCost foldsCost)
-open Spec.Prover (grindTries)
+open LeanVM.Prover (grindTries)
 open PcsUse.Chain (cost_bind cost_pure cost_map cost_mono cost_bind_always cost_bind_le cost_bind_always_le
   cost_bind0 queryCostWithin_bind)
 

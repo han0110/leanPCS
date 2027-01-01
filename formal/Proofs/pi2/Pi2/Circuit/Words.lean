@@ -16,7 +16,7 @@ graph reads back: `Spec.Pi1.beWord` of `Spec.Pi1.wordBe`, of `Spec.beBytes`.
 
 namespace Pi2.Circuit
 
-open Spec.Field Spec.Pi2 Spec.Pi2.Compile Lay
+open LeanVM.Parameters Spec.Pi2 Spec.Pi2.Compile Lay
 
 variable {c : Layout.Circuit} {F : Flow} {w : Nat → K}
 
