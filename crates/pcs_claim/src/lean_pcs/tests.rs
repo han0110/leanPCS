@@ -1,6 +1,6 @@
 // Part of this repository. MIT OR Apache-2.0; see AGENTS.md.
-//! leanPCS by this crate (`lean_pcs_prover` with its zero lanes told, codewords kept or not, openings borrowed or
-//! owned) against `lean_pcs_prover` on the whole stack: `lean_pcs_verifier` accepts every opening and rejects changed
+//! leanPCS by this crate (`::lean_pcs` with its zero lanes told, codewords kept or not, openings borrowed or
+//! owned) against `::lean_pcs` on the whole stack: its verifier accepts every opening and rejects changed
 //! ones, and the commitments and bytes are the same (its grinds take the least nonce).
 
 use super::*;
@@ -30,10 +30,10 @@ fn whole(words: &[F64], n: usize) -> Vec<F64> {
 }
 
 /// leanPCS's own prover on the same words and point: its claim and its proof.
-fn reference_proof(words: &[F64], n: usize, point: &[F192]) -> (lean_pcs_verifier::PcsClaim, Vec<u8>) {
-    let committed = lean_pcs_prover::commit(whole(words, n));
+fn reference_proof(words: &[F64], n: usize, point: &[F192]) -> (::lean_pcs::LeanPcsClaim, Vec<u8>) {
+    let committed = ::lean_pcs::options::commit_leading_with(whole(words, n), n, &Default::default());
     let point: Vec<E> = point.iter().map(|&x| E::from(x)).collect();
-    lean_pcs_prover::open(committed, &point)
+    ::lean_pcs::options::open(committed, &point)
 }
 
 /// Commitments to whole and partial stacks (a zero lane inside), opened at a point, borrowed and owned, with the

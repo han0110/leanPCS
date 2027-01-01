@@ -250,7 +250,7 @@ A list with one 96-byte signature record and two 104-byte statement records occu
 
 ## Reference Implementation
 
-Version `1`: [`lean_pcs`](https://github.com/leanEthereum/leanPCS/tree/zk-with-basic-WHIR/crates/upstream/lean_pcs), leanVM's with the statement hash above and the commitment its root alone.
+Version `1`: [`lean_pcs`](https://github.com/leanEthereum/leanVM/tree/main/crates/lean_pcs), leanVM's with the statement hash above and the commitment its root alone.
 
 ## Security Considerations
 

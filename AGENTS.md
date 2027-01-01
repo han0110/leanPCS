@@ -17,9 +17,8 @@ documents are indexed in [`docs/README.md`](docs/README.md).
   unique-decoding regime so that a root binds one table and a commitment is its root alone (no out-of-domain answer;
   [`docs/pcs.md`](docs/pcs.md)). A leaf of its tree lists its 64 lanes from lane 0: the claims, openings and
   statements of leanVM `eaeedfd1`'s `lean_pcs` (its pull request 1289; its pinned digests, at `n = 16 … 20` and 24,
-  26, 28, are `lean_pcs_prover`'s plain ones here). leanVM `10a632c8` is vendored in `crates/upstream`
-  ([`crates/upstream/README.md`](crates/upstream/README.md)); `lean_pcs_prover` makes every commitment and opening,
-  `lean_pcs_verifier` is the reference verifier.
+  26, 28, are `lean_pcs`'s plain ones here). leanVM's `lean_pcs` (branch `lean-pcs`, a git dependency) makes every
+  commitment and opening, and its verifier is the reference verifier.
 - **The membership benchmark, v5g** ([`docs/membership.md`](docs/membership.md)): a zero-knowledge SHAKE256-320 Merkle
   membership proof as the PIOP contract of a proof frame (the leaf and the tag `y` the two halves of one SHAKE256 of
   `x`, the tree and the message `h40("membership-msg", y ‖ root)` by `h40` with their own tags; their binding:
@@ -78,7 +77,7 @@ documents are indexed in [`docs/README.md`](docs/README.md).
 
 ## What the implementation adds to the EIP draft
 
-- **The opening's Fiat–Shamir seed is the claim alone**: `SHAKE256-320(PCS_claim)` (`lean_pcs_verifier::claim_seed`),
+- **The opening's Fiat–Shamir seed is the claim alone**: `SHAKE256-320(PCS_claim)` (`lean_pcs::claim_seed`),
   so no Fiat–Shamir state travels with a claim.
 - **Zero knowledge over plain WHIR** (the EIP's version 1 is not zero knowledge: applications get zero knowledge from
   their committed data; the membership proof does, without leanPCS's own zero-knowledge layout). The openings are
@@ -142,8 +141,8 @@ its commitments and claims are leanPCS's.
 
 **Shared.**
 - `crates/pcs_claim`: the PCS claims and their encoding; `lean_pcs`, leanPCS's commitments and openings by
-  `lean_pcs_prover` (`lean_pcs::Options`: the lanes' shapes, the codeword kept or not, a commitment in parts, its
-  first lane), checked by `lean_pcs_verifier`; `mask`, the masked layouts and their tests.
+  leanVM's `lean_pcs` (`lean_pcs::Options`: the lanes' shapes, the codeword kept or not, a commitment in parts, its
+  first lane), checked by its verifier; `mask`, the masked layouts and their tests.
 - `crates/evm_link`: a recorded verifier graph compiled to straight-line EVM code and assembled into one contract;
   the claims' wire format and `pcs_statement` (`wire`); the proof frame and its gas (`frame`); with the feature
   `machine`, the EVM the contracts run on in tests (revm with `FIELD_MUL` at 10 gas, EIP-8563's `KECCAKF1600` and a
@@ -151,9 +150,6 @@ its commitments and claims are leanPCS's.
   `KECCAKF1600`. Both contracts fit EIP-170.
 - `crates/prover_alloc`: the provers' global allocator (jemalloc, and on Linux one first-fit arena for allocations of
   at least 2 MiB; [`docs/prover.md`](docs/prover.md)).
-- `crates/upstream`: leanVM `10a632c8`'s crates, vendored in leanVM's layout (its README lists them and every change),
-  and leanVM `6a633f64`'s aggregation, with a faster prover and three memory modes (`full`, `medium`, `low`; the same
-  proofs), which `mobile/aggregate` runs on the benchmarks' openings.
 - `mobile/`: the phone benchmarks (`android`, `ios`, with `crates/membership/ios_bench`) and the aggregation of the
   openings (`aggregate`), and the recursion with its aggregation in one process, their setups overlapped (`e2e`);
   [`docs/mobile/PHONES.md`](docs/mobile/PHONES.md).
@@ -170,7 +166,7 @@ per-frame costs: standard `4 · tokens + execution + 5,000`, floor `64 · len(da
 (`evm_link::frame::proof_frame_gas`; `gas_report`, `real_gas`, `real_end_to_end`; [`docs/frame.md`](docs/frame.md)).
 Every figure assumes EIP-8563 as in its PR 12961 (`KECCAKF1600` at `0x21`, 60 gas: provisional), and a PIOP address of
 20 nonzero bytes (a frame that pays its standard gas pays 4 tokens a nonzero byte of its claim, 1 a zero byte).
-Provers: an Apple M4 Max MacBook Pro, 8 threads, every opening by `lean_pcs_prover` ([`docs/prover.md`](docs/prover.md));
+Provers: an Apple M4 Max MacBook Pro, 8 threads, every opening by `lean_pcs` ([`docs/prover.md`](docs/prover.md));
 the phones: [`docs/mobile/PHONES.md`](docs/mobile/PHONES.md). The recursion columns are `bench.sh`'s recursion benchmarks at 8 signatures
 (medians of 3 interleaved runs, each the median of 5 warm passes of `tests/pipeline.rs`, low memory; the gas on the
 committed proof `keccak8_rec4.txt`): **recursion Slow-Prover/Low-Gas**, π2 in D8t's rows of 8; **recursion
@@ -271,7 +267,7 @@ The deployed code rests on these tests (and on the Lean, "Status"):
 - **Pins**: `pi2_real.rs` pins π2's proofs and gas in D8t and S32 at 8 and 128 signatures; the membership tests pin
   its proof and openings (`quotient`'s `v5z::tests::proofs_are_pinned`); `pipeline.rs` pins the four proof prints at
   the reference trace.
-- **leanPCS**: every opening byte-equal to `lean_pcs_prover`'s dense one and accepted by `lean_pcs_verifier`
+- **leanPCS**: every opening byte-equal to `lean_pcs`'s dense one and accepted by its verifier
   (`pcs_claim/tests/lean_pcs_reference.rs`; the deployed layouts' paths, `review_deployed_layouts.rs`).
 - **Membership**: the statement's bytes against Python's `hashlib` (`statement_known_answer`) and the circuit's `h40`
   (`h40_matches`); a consumer in the test EVM rebuilding the real frame's claim from its stored root and its `y`
@@ -303,7 +299,7 @@ The deployed code rests on these tests (and on the Lean, "Status"):
 
 - **Claims on one commitment may be proven separately**: unique decoding at leanPCS's level 0 binds the root to one
   table. Soundness only: for zero knowledge, see "One opening per masked commitment".
-- **leanPCS** is checked by `lean_pcs_verifier` (the reference) and made by `lean_pcs_prover`, byte-equal across
+- **leanPCS** is checked by `lean_pcs`'s verifier (the reference) and made by its prover, byte-equal across
   `pcs_claim`'s options to its dense commitment and opening (tested at `2^16` and `2^17` by default, up to `2^32` words
   ignored). Its tables rest on [BCIKS20] at level 0 (unique decoding) and on [Jo26] and the sharp Johnson list after it.
   The statement's `h40` is SHAKE256-320 (one sponge call, computed in contracts with EIP-8563's `KECCAKF1600`),
@@ -367,14 +363,10 @@ leanEthereum) and is licensed, like leanVM, under the MIT license ([`LICENSE-MIT
 2.0 ([`LICENSE-APACHE`](LICENSE-APACHE)), at your option. Every file says where it comes from in its first lines, and a
 derived file lists its changes against upstream in its header.
 
-- **leanVM `10a632c8`, vendored in `crates/upstream`** (branch `lean-pcs-zk-for-free`): `lean_pcs_verifier`,
-  `lean_pcs_prover`, `verifier` (as `leanvm_verifier`), `primitives`, `parallel`, `keccak256`, `allocator`,
-  `fiat_shamir_prover`, `bench_harness`, `isa` and `pcs` (in `pcs_claim`'s masked-layout tests only). Its README lists
-  what each is used for and every change against upstream.
-- **leanVM `6a633f64`, vendored in `crates/upstream`** (branch `lean-pcs-zk-for-free`): `aggregation`, `claims`,
-  `dispatch`, `isa`, `zkdsl_compiler`, `lean_xmss`, `lean_sphincs`, `lean_da`, `prover/lean_vm_core`,
-  `prover/keccak_gkr` and the guest `guests/lean_ethereum.py`, on the shared crates above (6a633f64's `verifier`); the
-  same README.
+- **leanVM, branch `lean-pcs`**, git dependencies at the commit that [`Cargo.toml`](Cargo.toml) names: `lean_pcs`,
+  `verifier` (as `leanvm_verifier`), `primitives`, `parallel`, `keccak256`, `allocator`, `fiat_shamir_prover`,
+  `bench_harness`, `pcs` (in `pcs_claim`'s masked-layout tests only), `aggregation`, `dispatch` and `isa`. The
+  manifest says what each is used for.
 - **leanVM `3f48028f`, Lean** (branch `lean-pcs-zk-for-free`): leanPCS's Lean statements and proofs are derived from it
   (MIT OR Apache-2.0) and are this repository's own code, cut to what its theorems and runners use
   (`formal/Spec/{Field,Keccak,LeanIsa}.lean`, `formal/Spec/{Verifier,Prover,LeanPcs}`,
@@ -409,7 +401,7 @@ derived file lists its changes against upstream in its header.
 
 - **Layout.** A crate's directory is its package name without its group's prefix: `crates/membership/*`,
   `crates/leanvm/*` (`leanvm_*`; `statement` is `leanvm_statement`; `flock`), `crates/mldsa/*` (`mldsa_*`). What leanVM
-  has is vendored at one revision in `crates/upstream`, in leanVM's layout, so that it can be changed here. Design
+  has is a git dependency at one revision (`Cargo.toml`). Design
   documents live in `docs/`, one a line of work, current only (git keeps the history); each crate's README says what it
   is, how to test it, and where its design is.
 - **Figures.** Current figures live in "Numbers" above; design documents give the figures their design explains.

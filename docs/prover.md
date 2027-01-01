@@ -64,11 +64,10 @@ Measured not to help: overlapping π1's openings with π2's proof (the machine i
 
 ## The aggregation of the openings
 
-`mobile/aggregate` proves a frame's openings in one leanVM node (leanVM `6a633f64`'s aggregation, vendored). Its
+`mobile/aggregate` proves a frame's openings in one leanVM node (leanVM's aggregation, branch `lean-pcs`). Its
 prover makes each opening's hints as a task of the pool, rebuilds the low-memory leaves a chunk a task, and has three
 memory modes (`--memory full|medium|low|auto`, `pcs::whir::Memory`): every mode gives the same proof bytes.
-Measurements: [`mobile/aggregate/README.md`](../mobile/aggregate/README.md); what changed in leanVM's code:
-[`crates/upstream/README.md`](../crates/upstream/README.md).
+Measurements: [`mobile/aggregate/README.md`](../mobile/aggregate/README.md).
 
 ## One process: the recursion and its aggregation (`mobile/e2e`)
 
@@ -110,12 +109,11 @@ circuit and `σ`'s commitment; the compiled guest) would take π2's setup off th
 
 ## Checks of the fast paths
 
-`pcs_claim`'s options on `lean_pcs_prover` (lanes' shapes, codeword kept or not, a commitment in parts, its first
+`pcs_claim`'s options on `lean_pcs` (lanes' shapes, codeword kept or not, a commitment in parts, its first
 lane) against its dense commitment and opening, byte for byte (`lean_pcs::tests`, `tests/lean_pcs_reference.rs`,
 `tests/review_deployed_layouts.rs`); Flock's skip kernels against the generic ones and leanVM's at skip 6
 (`tests/flock_skip.rs`); the pins above. The workspace's tests also run with
-`CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS=true CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=true`, five excepted: tests that
+`CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS=true CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=true`, three excepted: tests that
 hand a prover a false claim or other words, which its debug assertions refuse first (`pcs_claim`'s
-`changed_openings_are_rejected`, `leanvm_rec`'s `v8_attacks`, `lean_pcs_prover`'s `a_commitment_refuses_other_words`),
-an overflow in `leanvm_statement`'s `writer_and_channel_agree`, and a shape's assertion in `pcs`'s
-`split_lanes_give_the_plain_encode`.
+`changed_openings_are_rejected`, `leanvm_rec`'s `v8_attacks`), and an overflow in `leanvm_statement`'s
+`writer_and_channel_agree`.

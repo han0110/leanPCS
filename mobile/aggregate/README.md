@@ -12,23 +12,20 @@ leanPCS statements is valid. The transaction carries a frame; its PIOP contract 
   - recursion Slow-Prover/Low-Gas and Fast-Prover/High-Gas (6 claims each: π1's three, then π2's three):
     `crates/leanvm/rec/examples/recursion_statement.rs`, on an 8-signature trace, `PI2_ROWS=32` for
     Fast-Prover/High-Gas.
-- **Aggregate** (this directory): leanVM's aggregation (branch `lean-pcs-zk-for-free` at `6a633f64`, vendored in
-  [`crates/upstream`](../../crates/upstream/README.md)), called as leanVM's API `lean_vm` calls it, with the
-  provers' allocator (`prover_alloc`). It checks each opening with leanVM's `lean_pcs_verifier::verify` and each
+- **Aggregate** (this directory): leanVM's aggregation (branch `lean-pcs`), called as leanVM's API `lean_vm` calls
+  it, with the provers' allocator (`prover_alloc`). It checks each opening with leanVM's `lean_pcs::verify` and each
   file's statement with its `statement` (byte-equal: the contracts' statement is the one leanVM attests), proves
-  every file's statement in one node of `aggregation::aggregate` (no signatures, no children), verifies the proof,
+  the file's statement in one node of `aggregation::aggregate` (no signatures, no children), verifies the proof,
   and prints its size and Keccak-256, the time (the setup apart, the median of the warm proofs after a cold one) and
-  the peak resident memory. A node takes at most 64 openings (`RAW_PCS_WEIGHT`). The proof is the same in every
-  memory mode. Its guest is leanVM `6a633f64`'s but for `h40`, SHAKE256-320 since 2026-12-25, leanPCS's commitment
-  without an out-of-domain answer since 2026-12-28, and the level-0 leaves of leanVM's pull request 1289 since
-  2026-12-30 (below), so its proofs are no longer leanVM's.
+  the peak resident memory. A node takes one statement of at most 64 openings. The proof is the same in every
+  memory mode. Its guest is leanVM's.
 
 ```sh
 RUSTFLAGS="-C target-cpu=native" cargo run --release -p evm --example membership_statement -- membership.pcs
 LEANVM_TRACE=<trace> RUSTFLAGS="-C target-cpu=native" cargo run --release -p leanvm_rec --example recursion_statement -- a.pcs
 PI2_ROWS=32 LEANVM_TRACE=<trace> RUSTFLAGS="-C target-cpu=native" cargo run --release -p leanvm_rec --example recursion_statement -- b.pcs
 RUSTFLAGS="-C target-cpu=native" cargo build --release --locked -p aggregate
-taskset -c 0-7 target/release/aggregate --threads 8 --repeat 5 membership.pcs b.pcs   # one node, two statements
+taskset -c 0-7 target/release/aggregate --threads 8 --repeat 5 membership.pcs         # one node, one statement
 BENCH=aggregate NDK=/path/to/android-ndk-r27c sh mobile/android/build.sh               # -> aggregate_base (Android)
 ```
 
@@ -36,8 +33,8 @@ BENCH=aggregate NDK=/path/to/android-ndk-r27c sh mobile/android/build.sh        
 draft's prover time ([`docs/prover.md`](../../docs/prover.md)).
 
 Options: `--threads N` (0, the default: leanVM's count), `--repeat N` (warm proofs, 5), `--memory
-full|medium|low|auto` (`dispatch::TieredProver::set_memory`, `full` by default: the same proof, a lower peak, slower;
-[`crates/upstream/README.md`](../../crates/upstream/README.md)); `--low-memory` is `--memory low`, `--log-inv-rate R`
+full|medium|low|auto` (`dispatch::TieredProver::set_memory`, `full` by default: the same proof, a lower peak, slower);
+`--low-memory` is `--memory low`, `--log-inv-rate R`
 (1, the default, to 4: a smaller proof, slower), `--keep I,J,...` (a measurement: only those openings of each file,
 under their own statement). `BENCH_TRACING=1` prints the last proof's trace tree. The first proof's line gives the
 guest's rows by table: the aggregation's cost is a step function of them, since its tables are padded to powers of
@@ -56,7 +53,7 @@ Every mode gives the same proof bytes. The current figures: AGENTS.md, "Numbers"
 
 The host was shared with other jobs during these runs: the runs of one configuration spread by up to 15%.
 
-**`h40` by SHAKE256-320** (2026-12-25; [`crates/upstream`](../../crates/upstream/README.md)): one SHAKE256 sponge
+**`h40` by SHAKE256-320** (2026-12-25; leanVM's branch `lean-pcs`): one SHAKE256 sponge
 a claim's hash and the statement's, in place of two Keccak-256 last blocks. The guest runs 55 to 115 cycles and 4 to 7
 `KECCAK` rows fewer on the three statements (2,065,128 cycles to 2,065,023 for Slow-Prover/Low-Gas), and no table's
 padded size changes, so the times are the same within the host's noise. AMD EPYC 9355P, 8 threads (`taskset -c
@@ -73,7 +70,7 @@ openings:
 The peak resident memory is unchanged (2.20 / 4.15 / 4.14 GB in `full`, 0.88 / 1.55 / 1.55 GB in `low`).
 
 **No out-of-domain answer: leanPCS's level 0 in the unique-decoding regime** (2026-12-28;
-[`crates/upstream`](../../crates/upstream/README.md)): a claim loses its 24-byte answer and an opening its `epsilon`,
+leanVM's branch `lean-pcs`): a claim loses its 24-byte answer and an opening its `epsilon`,
 but level 0 opens 345 rows (287–292 before), so the guest runs about 10–12% more cycles an opening. Apple M4 Max, 8
 threads, `full` (`bench.sh`, medians of 3 interleaved runs, each the median of 5 warm proofs): membership 0.464 s,
 Slow-Prover/Low-Gas 0.881 s, Fast-Prover/High-Gas 0.881 s, ML-DSA-87 0.464 s (0.44 / 0.82 / 0.82 / 0.43 s before);
@@ -81,7 +78,7 @@ proofs 319,304 / 332,912 / 332,176 / 318,280 B; peak 2.61 / 4.91 / 4.91 / 2.61 G
 rows).
 
 **A level-0 leaf is the committed lanes, lane 0 first** (2026-12-30, as leanVM's pull request 1289;
-[`crates/upstream`](../../crates/upstream/README.md)): leanPCS's leaves list their 64 lanes from lane 0, and the
+leanVM's branch `lean-pcs`): leanPCS's leaves list their 64 lanes from lane 0, and the
 aggregate proof's own are the lanes its stack fills (38 of 64 on these statements). The guest runs the same
 instructions an opening: the statements' cycles move by 0.14% at most (ML-DSA-87's 1,165,273 to 1,166,860), their
 openings being other bytes, whose paths meet elsewhere (membership's proof draws its masks afresh, so its count moves

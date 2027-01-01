@@ -1,6 +1,6 @@
 // Part of this repository. MIT OR Apache-2.0; see AGENTS.md.
-//! What the verifiers read of a level-0 leaf agrees: `lean_pcs_verifier`'s checking tree accepts the opening, its
-//! recording tree's leaves ([`lean_pcs_verifier::replay`]) are the rows this crate's replay reads off the proof
+//! What the verifiers read of a level-0 leaf agrees: `::lean_pcs`'s checking tree accepts the opening, its
+//! recording tree's leaves ([`::lean_pcs::replay`]) are the rows this crate's replay reads off the proof
 //! ([`first_level_rows`]), and both are the codeword's rows by the plain encode, word `l` of a row lane `l`
 //! (`test_whir::encoded_rows`); the recording tree of `test_whir` reads the same words.
 
@@ -34,8 +34,8 @@ fn the_trees_read_one_leaf() {
         let proof = open(&committed, &claim);
         assert_eq!(verify_claim(&claim, &proof), Ok(()));
         let (queries, rows) = first_level_rows(&claim, &proof).expect("a proof's rows");
-        let replay = lean_pcs_verifier::replay(&claim.reference(), &proof).expect("an accepted opening");
-        let paths = &replay.openings[0];
+        let replay = ::lean_pcs::replay(&claim.reference(), &proof).expect("an accepted opening");
+        let paths = &replay.paths[0];
         assert_eq!(paths.len(), queries.len());
         for ((path, &q), row) in paths.iter().zip(&queries).zip(&rows) {
             assert_eq!(path.leaf_index as usize, q);

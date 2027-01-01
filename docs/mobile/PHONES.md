@@ -1,7 +1,7 @@
 # The provers on phones
 
 Time to make what a benchmark needs on chain, on the phone: **its proof plus the aggregation of its leanPCS openings
-into one leanVM proof** (leanVM `6a633f64`'s aggregation, vendored in `crates/upstream`; `mobile/aggregate`, one
+into one leanVM proof** (leanVM `6a633f64`'s aggregation; `mobile/aggregate`, one
 node). AWS Device Farm; every proof byte-identical to x86's, every opening accepted and every statement equal to
 leanVM's. Medians of 2 rounds (the 4 GB phones: one; an iPhone round is the median of 3 warm proofs), the best build
 (SHA3 where the phone has it), 8 threads (the iPhones: 6). The Pixel 10 and the Pixel 8a measured on 2026-12-28, with
